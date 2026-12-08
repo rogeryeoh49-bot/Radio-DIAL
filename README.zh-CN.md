@@ -6,7 +6,7 @@
 
 <h1 align="center">Radio DIAL</h1>
 <p align="center">免费开源的 macOS 播放器。听全球直播电台和播客，也可以用 VI Radio 的全屏界面切台、点播和查看 Mac 状态。</p>
-<p align="center"><strong>No subscriptions. No paywalls. Just radio.</strong></p>
+<p align="center"><strong>不试用，无付费，纯粹的电台。<br>为电台爱好者与 GTA 粉丝而打造。</strong></p>
 <p align="center"><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest">下载 macOS 版</a> · <a href="docs/USER_GUIDE.md#中文">使用指南</a> · <a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases">历史版本</a></p>
 
 ## ⚠️ 中国大陆用户请注意：网络说明与 B 站音源接入计划
