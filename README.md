@@ -96,6 +96,12 @@ Hold **⌥Q** to open. Use **← / →** for stations, **↑ / ↓** for categor
 
 ![VI radio keyboard controls: Option + Q opens the selector; grave, Tab and left/right arrows browse stations; W cycles HUD pages; up/down arrows switch categories.](assets/keyboard-controls.svg)
 
+## Global availability
+
+VI Radio's ON DEMAND currently uses YouTube as an audio source, which may not be directly accessible in some regions.
+
+I am reaching out to content creators in different regions and exploring support for additional audio sources, with the goal of making Radio DIAL accessible to radio lovers and GTA fans everywhere.
+
 ## Docs and license
 
 Usage sharing defaults to on when no preference exists. Turn it off in **Settings → Privacy**. An explicit off setting carries over on upgrade. [Privacy details](docs/PRIVACY.md)
