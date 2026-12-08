@@ -1,7 +1,7 @@
 <div align="center"><a href="README.md">English</a> · <strong>简体中文</strong></div>
 
 <div align="center">
-  <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=56&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=120&lines=%E6%9C%80%E9%A1%B6%E7%9A%84macOS%E7%94%B5%E5%8F%B0%E6%92%AD%E6%94%BE%E5%99%A8" />
+  <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=56&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=84&lines=%E6%9C%80%E9%A1%B6%E7%9A%84macOS%E7%94%B5%E5%8F%B0%E6%92%AD%E6%94%BE%E5%99%A8" />
 </div>
 
 <h1 align="center">Radio DIAL</h1>
