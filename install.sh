@@ -48,7 +48,25 @@ install_radio_dial() (
         fi
         /usr/bin/ditto -x -k Radio-Dial-macOS.zip .
     )
-    /usr/bin/codesign --verify --deep --strict "$scratch/Radio Dial.app"
+    candidate="$scratch/Radio Dial.app"
+    candidate_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$candidate/Contents/Info.plist")
+    if [[ "$candidate_id" != org.radiodial.macos ]]; then
+        echo "The download does not contain the expected Radio DIAL app." >&2
+        return 1
+    fi
+
+    executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$candidate/Contents/Info.plist")
+    if [[ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]]; then
+        architecture=arm64
+    else
+        architecture=x86_64
+    fi
+    if ! /usr/bin/file -b "$candidate/Contents/MacOS/$executable" | /usr/bin/grep -qw "$architecture"; then
+        echo "The latest Radio DIAL release does not support this Mac ($architecture)." >&2
+        return 1
+    fi
+
+    /usr/bin/codesign --verify --deep --strict "$candidate"
 
     if [[ ! -x /opt/homebrew/bin/ffmpeg && ! -x /usr/local/bin/ffmpeg && ! -x "$tools/ffmpeg" ]]; then
         if [[ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]]; then

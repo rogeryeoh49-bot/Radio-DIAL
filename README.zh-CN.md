@@ -11,18 +11,21 @@
 
 <h1 align="center">Radio DIAL</h1>
 <p align="center">免费开源的 macOS 网络电台播放器，支持全球直播电台、播客和 On Demand。</p>
+<p align="center"><strong>No subscriptions. No paywalls. Just radio.</strong></p>
 <p align="center"><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest">下载 macOS 版</a> · <a href="docs/USER_GUIDE.md#中文">使用指南</a> · <a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases">历史版本</a></p>
 
 ## 功能
 
-- **收听**：全球直播电台、播客和 On Demand。
-- **浏览**：VI Radio 切台、Cover Flow 封面浏览和 FR-01 Receiver 主题。
-- **Self Radio**：跟随其他应用的音频，显示音乐和 Spotify 的曲目信息与封面。
-- **播放工具**：均衡器、录音和睡眠定时。
+- **直播电台和播客** — 搜索全球网络电台、收藏常听的频道、播放播客，或即时和定时录制电台。
+- **VI Radio** — 在当前应用上打开全屏调谐界面，用键盘切换 RADIO、ON DEMAND 和 VEHICLE，操作时有动画和音效反馈。
+- **On Demand** — 播放由 YouTube 提供内容的电台，搜索节目表；可调整悬浮播放器尺寸或将它停靠到屏幕边缘。
+- **Self Radio** — 识别其他应用的音频活动，并显示受支持播放器提供的曲目信息和封面。
+- **车辆控制与仪表** — 调整 Mac 支持的屏幕亮度、键盘背光、Night Shift、防自动睡眠、锁屏和音频输出；在 HUD 查看机型、电源、处理器负载、内存和电台状态。
+- **个性化** — 选择主题，使用 Cover Flow 或 FR-01 Receiver，调整模糊、均衡器和睡眠定时，并可在下次启动时恢复上次的播放来源。
 
 ## 安装
 
-适用于 macOS 14 及以上，支持 Apple 芯片和 Intel。
+v2.4.0 适用于 macOS 14 及以上的 Apple 芯片 Mac。Intel Mac 可下载前一版[通用版本](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.3.9)。
 
 ```sh
 curl -fsSL https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest/download/install.sh | /bin/bash
@@ -36,14 +39,11 @@ curl -fsSL https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest/downloa
 2. 右键点击电台，将它加入收藏。
 3. 按住 **⌥Q** 打开 VI Radio，在当前应用中浏览电台。
 
-## v2.3.6 更新
+## v2.4.0 更新
 
-- **VI Radio 内的 On Demand 节目表**：点击左侧入口或短暂停留即可展开。松开快捷键后仍保持打开，可按歌名或艺人搜索。
-- **切台更流畅**：修复快速切台时封面列表出现空隙的问题。没有电台播放时，30 秒内重新打开 VI Radio 会保留上次的 On Demand 选择。
-- **迷你播放器优化**：改进停靠模式的播放图标和加载指示；展开模式默认完全不透明，VI Radio 视频和停靠视频采用固定透明度。
-- **切台反馈**：提高 VI Radio 电台选择提示音的音量。
+**首个完整功能版本。** 这一版把直播电台、On Demand、Self Radio 和车辆控制放进同一个播放器。兼容的旧版会通过 Sparkle 收到关键更新。
 
-查看 [v2.3.6 发布说明](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.3.6)。
+查看 [v2.4.0 发布说明](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.0)。
 
 ## VI Radio
 

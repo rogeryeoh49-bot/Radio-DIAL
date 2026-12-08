@@ -6,6 +6,7 @@
 
 <h1 align="center">Radio DIAL</h1>
 <p align="center">A free, open-source player for worldwide live radio, podcasts, and On Demand on macOS.</p>
+<p align="center"><strong>No subscriptions. No paywalls. Just radio.</strong></p>
 <p align="center"><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest">Download for macOS</a> · <a href="docs/USER_GUIDE.md">User guide</a> · <a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases">Releases</a></p>
 
 <p align="center">
@@ -14,14 +15,16 @@
 
 ## Features
 
-- **Listen:** worldwide live radio, podcasts, and On Demand.
-- **Browse:** VI Radio station switching, Cover Flow, and the FR-01 Receiver theme.
-- **Self Radio:** follow audio from other apps, with track info and artwork from Music and Spotify.
-- **Playback tools:** EQ, recording, and a sleep timer.
+- **Live radio and podcasts** — Search and browse worldwide internet stations, save favorites, listen to podcasts, and record live streams on demand or on a schedule.
+- **VI Radio** — Open the full-screen tuner from any app. Switch between RADIO, ON DEMAND, and VEHICLE with the keyboard and get visual and audio feedback as you tune.
+- **On Demand** — Play YouTube-backed stations, search the program schedule, and keep playback going in a resizable mini player that docks at the screen edge.
+- **Self Radio** — See audio activity from other apps, with artwork and track information from supported media players.
+- **Vehicle and diagnostics** — Adjust supported display and keyboard lighting, Night Shift, idle sleep, screen lock, and audio output. View your Mac model, power, processor load, memory, and radio status in the HUD.
+- **Personalization** — Choose a theme, browse Cover Flow or the FR-01 Receiver, and adjust blur, EQ, the sleep timer, and Resume Last Source.
 
 ## Install
 
-Requires macOS 14 or later on Apple silicon or Intel.
+v2.4.0 requires macOS 14 or later on Apple silicon. Intel Macs can use the previous [universal release](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.3.9).
 
 ```sh
 curl -fsSL https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest/download/install.sh | /bin/bash
@@ -35,14 +38,11 @@ The installer puts Radio DIAL in `~/Applications` and fetches FFmpeg if needed. 
 2. Right-click a station to add it to favorites.
 3. Hold **⌥Q** to open VI Radio and browse stations without leaving your current app.
 
-## What’s new in v2.3.6
+## What’s new in v2.4.0
 
-- **On Demand schedules in VI Radio.** Click or briefly hover at the left side to open the program schedule. It stays open after you release the shortcut, and you can search by song or artist.
-- **Smoother station switching.** Fixed gaps in the artwork row during rapid switching. When no station is playing, reopening VI Radio within 30 seconds keeps the last On Demand selection.
-- **Mini-player refinements.** Improved the docked playback icon and loading indicator. The expanded mini player now defaults to full opacity, with fixed opacity values for VI Radio and docked video.
-- **Clearer selection feedback.** Raised the VI Radio station selection sound.
+**First Complete Release.** v2.4.0 brings live radio, On Demand, Self Radio, and vehicle controls together in one release. Compatible older installations receive it as a critical Sparkle update.
 
-See the [v2.3.6 release notes](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.3.6).
+See the [v2.4.0 release notes](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.0).
 
 ## Product gallery
 
