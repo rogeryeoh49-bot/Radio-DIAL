@@ -1,13 +1,20 @@
 <div align="center"><a href="README.md">English</a> · <strong>简体中文</strong></div>
 
 <div align="center">
-  <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=70&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=80&lines=%E6%9C%80%E9%A1%B6%E7%9A%84macOS%E7%94%B5%E5%8F%B0%E6%92%AD%E6%94%BE%E5%99%A8" />
+  <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=56&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=120&lines=%E6%9C%80%E9%A1%B6%E7%9A%84macOS%E7%94%B5%E5%8F%B0%E6%92%AD%E6%94%BE%E5%99%A8" />
 </div>
 
 <h1 align="center">Radio DIAL</h1>
 <p align="center">免费开源的 macOS 播放器。听全球直播电台和播客，也可以用 VI Radio 的全屏界面切台、点播和查看 Mac 状态。</p>
 <p align="center"><strong>No subscriptions. No paywalls. Just radio.</strong></p>
 <p align="center"><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest">下载 macOS 版</a> · <a href="docs/USER_GUIDE.md#中文">使用指南</a> · <a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases">历史版本</a></p>
+
+## ⚠️ 中国大陆用户请注意：网络连接与 VPN
+
+> [!IMPORTANT]
+> **在中国大陆等部分地区或网络环境下，VI Radio 的 ON DEMAND 内容可能需要连接 VPN 才能正常播放。**
+>
+> **部分在线电台在连接 VPN 后也可能加载更快、播放更稳定。** 实际表现取决于电台与网络环境。
 
 <p align="center">
   <a href="assets/screenshots/product/01-radio-dial.webp"><img src="assets/screenshots/product/01-radio-dial.webp" width="100%" alt="macOS 上的 Radio DIAL 和 VI Radio 电台选择器" /></a>
@@ -91,9 +98,6 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 ## VI Radio
 
 按住 **⌥Q** 打开，左右键切台，上下键切换类别，**W** 切换 HUD 页面。[VI Radio 指南](docs/VI_RADIO.md#中文)
-
-> **网络提示**
-> 在部分地区或网络环境下，VI Radio 的 ON DEMAND 内容需要连接 VPN 才能正常播放。部分在线电台在连接 VPN 后也可能加载更快、播放更稳定，实际表现取决于电台和网络。
 
 <p align="center"><a href="assets/screenshots/vi-radio-hud.webp"><img src="assets/screenshots/vi-radio-hud.webp" width="100%" alt="VI radio 全屏电台选择器与 HUD"></a></p>
 
