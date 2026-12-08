@@ -24,7 +24,7 @@
 
 ## Install
 
-v2.4.0 requires macOS 14 or later on Apple silicon. Intel Macs can use the previous [universal release](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.3.9).
+The latest version of Radio DIAL requires macOS 14 or later on Apple silicon. Intel Macs can use the [compatible universal release](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.3.9).
 
 ```sh
 curl -fsSL https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest/download/install.sh | /bin/bash
