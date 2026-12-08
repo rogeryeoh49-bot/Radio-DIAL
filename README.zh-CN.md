@@ -22,6 +22,9 @@
 >
 > 部分在线电台的加载速度和播放稳定性仍取决于电台及网络环境。
 
+> [!NOTE]
+> **简体中文界面正在汉化中，敬请期待！**
+
 <p align="center">
   <a href="assets/screenshots/product/01-radio-dial.webp"><img src="assets/screenshots/product/01-radio-dial.webp" width="100%" alt="macOS 上的 Radio DIAL 和 VI Radio 电台选择器" /></a>
 </p>
