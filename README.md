@@ -5,8 +5,8 @@
 </div>
 
 <h1 align="center">Radio DIAL</h1>
-<p align="center">A free, open-source player for worldwide live radio, podcasts, and On Demand on macOS.</p>
-<p align="center"><strong>No trials. No paywalls. Just radio.<br>Made for radio lovers and GTA fans.</strong></p>
+<p align="center"><sub>A free, open-source player for worldwide live radio, podcasts, and On Demand on macOS.</sub></p>
+<h1 align="center">No trials. No paywalls. Just radio.<br>Made for radio lovers and GTA fans.</h1>
 <p align="center"><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest">Download for macOS</a> · <a href="docs/USER_GUIDE.md">User guide</a> · <a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases">Releases</a></p>
 
 <p align="center">
