@@ -33,6 +33,14 @@ curl -fsSL https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest/downloa
 
 应用安装在 `~/Applications`。如有需要，脚本会下载 FFmpeg。也可从 [GitHub Releases](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest) 下载 ZIP。应用未经 Apple 公证，首次打开可能出现系统提示。
 
+如果 macOS 在首次启动时提示无法验证开发者，请先确认 ZIP 来自官方 GitHub Release。若已将应用移到 `/Applications`，可在终端运行以下命令，然后重新打开应用。
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
+```
+
+这条命令仅移除 Radio DIAL 的下载隔离标记。
+
 ## 快速上手
 
 1. 打开 Radio DIAL，搜索并选择电台即可播放。

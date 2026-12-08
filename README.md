@@ -32,6 +32,14 @@ curl -fsSL https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest/downloa
 
 The installer puts Radio DIAL in `~/Applications` and fetches FFmpeg if needed. The ZIP is also available on [GitHub Releases](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest). The app is not notarized by Apple, so macOS may prompt on first launch.
 
+If macOS blocks Radio DIAL on first launch because it cannot verify the developer, confirm you downloaded the ZIP from the official GitHub Release. If you moved the app to `/Applications`, run this command in Terminal, then open the app again.
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
+```
+
+This removes the download quarantine flag from Radio DIAL only.
+
 ## Quick start
 
 1. Open Radio DIAL, search for a station, and select it to play.
