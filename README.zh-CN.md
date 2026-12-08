@@ -9,12 +9,16 @@
 <p align="center"><strong>No subscriptions. No paywalls. Just radio.</strong></p>
 <p align="center"><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest">下载 macOS 版</a> · <a href="docs/USER_GUIDE.md#中文">使用指南</a> · <a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases">历史版本</a></p>
 
-## ⚠️ 中国大陆用户请注意：网络连接与 VPN
+## ⚠️ 中国大陆用户请注意：网络说明与 B 站音源接入计划
 
 > [!IMPORTANT]
-> **在中国大陆等部分地区或网络环境下，VI Radio 的 ON DEMAND 内容可能需要连接 VPN 才能正常播放。**
+> **目前，VI Radio 的 ON DEMAND 电台使用 YouTube 音源，在中国大陆部分网络环境下可能无法直接播放。**
 >
-> **部分在线电台在连接 VPN 后也可能加载更快、播放更稳定。** 实际表现取决于电台与网络环境。
+> **我们正在与 B 站 UP 主 @Owluna 沟通，计划将 B 站视频音源接入 GTA VI 风格的电台。**
+>
+> 敬请期待！希望不久后，中国大陆用户也能自由收听 ON DEMAND 电台内容。具体上线时间以实际进展为准。
+>
+> 部分在线电台的加载速度和播放稳定性仍取决于电台及网络环境。
 
 <p align="center">
   <a href="assets/screenshots/product/01-radio-dial.webp"><img src="assets/screenshots/product/01-radio-dial.webp" width="100%" alt="macOS 上的 Radio DIAL 和 VI Radio 电台选择器" /></a>
