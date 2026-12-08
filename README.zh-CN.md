@@ -112,6 +112,12 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 
 ![VI radio 键盘操作：Option + Q 打开选择器，反引号、Tab 和左右方向键切换电台，W 循环切换 HUD 页面，上下方向键切换类别。](assets/keyboard-controls.svg)
 
+## 全球可用性
+
+VI Radio 的 ON DEMAND 目前使用 YouTube 音源，部分地区可能无法直接访问和播放。
+
+我正在与不同地区的内容创作者沟通，尝试接入更多音源，希望让世界各地的电台爱好者与 GTA 粉丝都能体验 Radio DIAL 的完整功能。
+
 ## 文档与许可
 
 未保存过偏好时，使用统计分享默认开启。可在 **设置 → 隐私** 关闭，升级会保留你的关闭设置。[隐私说明](docs/PRIVACY.md#中文)
