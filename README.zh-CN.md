@@ -56,7 +56,7 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 ## 快速上手
 
 1. 打开 Radio DIAL，搜索并选择电台即可播放。
-2. 右键点击电台，将它加入收藏。
+2. 按下 **⌘,** 打开设置，选择自己喜欢的电台主题，推荐体验 **Cover Flow**。
 3. 按住 **⌥Q** 打开 VI Radio，在当前应用中浏览电台。
 
 ## v2.4.0 更新
