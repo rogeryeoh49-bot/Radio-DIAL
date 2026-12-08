@@ -1,8 +1,8 @@
+<div align="center"><a href="README.md">English</a> · <strong>简体中文</strong></div>
+
 <div align="center">
   <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=70&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=80&lines=macOS+%E7%BD%91%E7%BB%9C%E6%94%B6%E9%9F%B3%E6%9C%BA" />
 </div>
-
-<div align="center"><a href="README.md">English</a> · <strong>简体中文</strong></div>
 
 <h1 align="center">Radio DIAL</h1>
 <p align="center">免费开源的 macOS 播放器。听全球直播电台和播客，也可以用 VI Radio 的全屏界面切台、点播和查看 Mac 状态。</p>
