@@ -37,7 +37,7 @@
 
 ## 安装
 
-v2.4.0 适用于 macOS 14 及以上的 Apple 芯片 Mac。Intel Mac 可下载前一版[通用版本](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.3.9)。
+Radio DIAL 最新版适用于 macOS 14 及以上的 Apple 芯片（Apple silicon）Mac。Intel Mac 用户可下载[兼容的通用版本](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.3.9)。
 
 ```sh
 curl -fsSL https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest/download/install.sh | /bin/bash
