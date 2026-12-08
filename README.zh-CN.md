@@ -92,6 +92,9 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 
 按住 **⌥Q** 打开，左右键切台，上下键切换类别，**W** 切换 HUD 页面。[VI Radio 指南](docs/VI_RADIO.md#中文)
 
+> **网络提示**
+> 在部分地区或网络环境下，VI Radio 的 ON DEMAND 内容需要连接 VPN 才能正常播放。部分在线电台在连接 VPN 后也可能加载更快、播放更稳定，实际表现取决于电台和网络。
+
 <p align="center"><a href="assets/screenshots/vi-radio-hud.webp"><img src="assets/screenshots/vi-radio-hud.webp" width="100%" alt="VI radio 全屏电台选择器与 HUD"></a></p>
 
 ![VI radio 键盘操作：Option + Q 打开选择器，反引号、Tab 和左右方向键切换电台，W 循环切换 HUD 页面，上下方向键切换类别。](assets/keyboard-controls.svg)
