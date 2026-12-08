@@ -43,7 +43,7 @@ This removes the download quarantine flag from Radio DIAL only.
 ## Quick start
 
 1. Open Radio DIAL, search for a station, and select it to play.
-2. Right-click a station to add it to favorites.
+2. Press **⌘,** to open Settings and choose your preferred radio theme. **Cover Flow** is recommended.
 3. Hold **⌥Q** to open VI Radio and browse stations without leaving your current app.
 
 ## What’s new in v2.4.0
