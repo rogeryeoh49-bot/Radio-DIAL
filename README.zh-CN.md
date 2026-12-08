@@ -14,9 +14,11 @@
 > [!IMPORTANT]
 > **目前，VI Radio 的 ON DEMAND 电台使用 YouTube 音源，在中国大陆部分网络环境下可能无法直接播放。**
 >
-> **我们正在与 B 站 UP 主 @Owluna 沟通，计划将 B 站视频音源接入 GTA VI 风格的电台。**
+> **我正在与 B 站 UP 主 [@Owluna](https://space.bilibili.com/70589700?spm_id_from=333.40164.0.0) 沟通，计划将 B 站视频音源接入 GTA VI 风格的电台。**
 >
 > 敬请期待！希望不久后，中国大陆用户也能自由收听 ON DEMAND 电台内容。具体上线时间以实际进展为准。
+>
+> **欢迎目前具备正常播放条件的用户继续体验 VI Radio 的 ON DEMAND 功能！**
 >
 > 部分在线电台的加载速度和播放稳定性仍取决于电台及网络环境。
 
