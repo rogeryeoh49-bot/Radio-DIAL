@@ -2,17 +2,16 @@
   <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=70&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=80&lines=macOS+%E7%BD%91%E7%BB%9C%E6%94%B6%E9%9F%B3%E6%9C%BA" />
 </div>
 
-<div align="center">
-  <a href="https://raw.githubusercontent.com/rogeryeoh49-bot/Radio-DIAL/main/assets/screenshots/02.jpg"><img src="assets/screenshots/02.jpg" width="52.3%" align="bottom" alt="VI radio 的电台列表，包含 Self Radio" /></a>&thinsp;<a href="https://raw.githubusercontent.com/rogeryeoh49-bot/Radio-DIAL/main/assets/screenshots/03.jpg"><img src="assets/screenshots/03.jpg" width="47.1%" align="bottom" alt="显示专辑封面的 Cover Flow" /></a><br>
-  <a href="https://raw.githubusercontent.com/rogeryeoh49-bot/Radio-DIAL/main/assets/screenshots/04.jpg"><img src="assets/screenshots/04.jpg" width="48%" align="top" alt="银色 FR-01 Receiver 主题" /></a>&thinsp;<a href="https://raw.githubusercontent.com/rogeryeoh49-bot/Radio-DIAL/main/assets/screenshots/05.jpg"><img src="assets/screenshots/05.jpg" width="51.4%" align="top" alt="Radio DIAL 电台浏览器和音频可视化" /></a>
-</div>
-
 <div align="center"><a href="README.md">English</a> · <strong>简体中文</strong></div>
 
 <h1 align="center">Radio DIAL</h1>
-<p align="center">免费开源的 macOS 网络电台播放器，支持全球直播电台、播客和 On Demand。</p>
+<p align="center">免费开源的 macOS 播放器。听全球直播电台和播客，也可以用 VI Radio 的全屏界面切台、点播和查看 Mac 状态。</p>
 <p align="center"><strong>No subscriptions. No paywalls. Just radio.</strong></p>
 <p align="center"><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest">下载 macOS 版</a> · <a href="docs/USER_GUIDE.md#中文">使用指南</a> · <a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases">历史版本</a></p>
+
+<p align="center">
+  <a href="assets/screenshots/product/01-radio-dial.webp"><img src="assets/screenshots/product/01-radio-dial.webp" width="100%" alt="macOS 上的 Radio DIAL 和 VI Radio 电台选择器" /></a>
+</p>
 
 ## 功能
 
@@ -52,6 +51,42 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 **首个完整功能版本。** 这一版把直播电台、On Demand、Self Radio 和车辆控制放进同一个播放器。兼容的旧版会通过 Sparkle 收到关键更新。
 
 查看 [v2.4.0 发布说明](https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.0)。
+
+## 产品截图
+
+### 电台与点播
+
+<p align="center">
+  <a href="assets/screenshots/product/02-fr-01-receiver.webp"><img src="assets/screenshots/product/02-fr-01-receiver.webp" width="49%" alt="FR-01 Receiver 的城市预设和 AM/FM 调谐" /></a>&thinsp;<a href="assets/screenshots/product/03-cover-flow.webp"><img src="assets/screenshots/product/03-cover-flow.webp" width="49%" alt="Cover Flow 电台封面浏览" /></a>
+</p>
+
+<p align="center">
+  <a href="assets/screenshots/product/04-on-demand.webp"><img src="assets/screenshots/product/04-on-demand.webp" width="49%" alt="On Demand 播放器和可搜索的节目表" /></a>&thinsp;<a href="assets/screenshots/product/05-stations-and-podcasts.webp"><img src="assets/screenshots/product/05-stations-and-podcasts.webp" width="49%" alt="电台收藏和播客搜索" /></a>
+</p>
+
+### 播放工具与个性化
+
+<p align="center">
+  <a href="assets/screenshots/product/06-self-radio.webp"><img src="assets/screenshots/product/06-self-radio.webp" width="49%" alt="Self Radio 和系统音频设置" /></a>&thinsp;<a href="assets/screenshots/product/07-audio-and-mini-player.webp"><img src="assets/screenshots/product/07-audio-and-mini-player.webp" width="49%" alt="均衡器预设和迷你播放器的音频频谱" /></a>
+</p>
+
+<p align="center">
+  <a href="assets/screenshots/product/08-recording-and-timers.webp"><img src="assets/screenshots/product/08-recording-and-timers.webp" width="100%" alt="录音选项和睡眠定时器" /></a>
+</p>
+
+<p align="center">
+  <a href="assets/screenshots/product/09-themes-and-settings.webp"><img src="assets/screenshots/product/09-themes-and-settings.webp" width="49%" alt="主题、快捷键和 VI Radio 设置" /></a>&thinsp;<a href="assets/screenshots/product/10-network-integrations-and-privacy.webp"><img src="assets/screenshots/product/10-network-integrations-and-privacy.webp" width="49%" alt="网络、集成和隐私设置" /></a>
+</p>
+
+<details>
+<summary>更多应用截图</summary>
+
+<div align="center">
+  <a href="https://raw.githubusercontent.com/rogeryeoh49-bot/Radio-DIAL/main/assets/screenshots/02.jpg"><img src="assets/screenshots/02.jpg" width="52.3%" align="bottom" alt="VI Radio 的电台列表，包含 Self Radio" /></a>&thinsp;<a href="https://raw.githubusercontent.com/rogeryeoh49-bot/Radio-DIAL/main/assets/screenshots/03.jpg"><img src="assets/screenshots/03.jpg" width="47.1%" align="bottom" alt="显示专辑封面的 Cover Flow" /></a><br>
+  <a href="https://raw.githubusercontent.com/rogeryeoh49-bot/Radio-DIAL/main/assets/screenshots/04.jpg"><img src="assets/screenshots/04.jpg" width="48%" align="top" alt="银色 FR-01 Receiver 主题" /></a>&thinsp;<a href="https://raw.githubusercontent.com/rogeryeoh49-bot/Radio-DIAL/main/assets/screenshots/05.jpg"><img src="assets/screenshots/05.jpg" width="51.4%" align="top" alt="Radio DIAL 电台浏览器和音频可视化" /></a>
+</div>
+
+</details>
 
 ## VI Radio
 
