@@ -6,6 +6,17 @@
         <description>Radio Dial releases</description>
         <language>en</language>
         <item>
+            <title>2.4.0 — First Complete Release</title>
+            <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.0</link>
+            <sparkle:version>32</sparkle:version>
+            <sparkle:shortVersionString>2.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <sparkle:criticalUpdate sparkle:version="32"/>
+            <description><![CDATA[<p>Radio DIAL's first complete release brings together live radio, podcasts, On Demand, Self Radio, and VI Radio's vehicle controls and diagnostics HUD.</p><p><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.0">Read the release notes or download manually</a>.</p>]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.4.0/Radio-Dial-macOS.zip" length="39113069" type="application/octet-stream" sparkle:edSignature="p8GcLqYkV/kGDGoGVxm8sBMufLkacHjjFxQFnNa88HuzDuNcOT1wTiee3uKh9cLx2s1M+hWAdeNdUVbiinIABQ=="/>
+        </item>
+        <item>
             <title>2.3.9</title>
             <pubDate>Tue, 08 Dec 2026 11:03:44 +0800</pubDate>
             <sparkle:version>31</sparkle:version>
