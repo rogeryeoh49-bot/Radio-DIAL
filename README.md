@@ -1,7 +1,7 @@
 <div align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></div>
 
 <div align="center">
-  <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=70&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=80&lines=BEST+RADIO+player+on+macOS" />
+  <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=70&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=80&lines=BEST+RADIO+player+on+macOS" alt="Best radio player on macOS" />
 </div>
 
 <h1 align="center">Radio DIAL</h1>
