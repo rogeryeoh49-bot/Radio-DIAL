@@ -4,6 +4,11 @@
   <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=70&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=80&lines=BEST+RADIO+player+on+macOS" alt="Best radio player on macOS" />
 </div>
 
+> [!NOTE]
+> Digital on-demand technology was supposed to destroy the monoculture, but you can still find it if you know where to look: on the stereo of the sports car you just carjacked to pull off a bank heist in the lawless world of Grand Theft Auto VI. The long-awaited return of Rockstar's shoot-'em-up video game franchise also marks the return of one of the most influential music discovery platforms in the entertainment industry.
+>
+> — Excerpt from Apple Music's album description for *Grand Theft Auto VI: The Album*.
+
 <h1 align="center">Radio DIAL</h1>
 <p align="center"><sub>A free, open-source player for worldwide live radio, podcasts, and On Demand on macOS.</sub></p>
 <h1 align="center">No trials. No paywalls. Just radio.<br>Made for radio lovers and GTA fans.</h1>
