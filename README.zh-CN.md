@@ -1,13 +1,17 @@
-<div align="center"><a href="README.md">English</a> · <strong>简体中文</strong></div>
-
 <div align="center">
   <img src="https://readme-typing-svg.demolab.com/?font=VT323&size=56&duration=5000&pause=8000&color=39FF14&background=000000&center=true&vCenter=true&width=1000&height=84&lines=%E6%9C%80%E9%A1%B6%E7%9A%84macOS%E7%94%B5%E5%8F%B0%E6%92%AD%E6%94%BE%E5%99%A8" />
 </div>
+
+> [!NOTE]
+> 流媒体与算法推荐本该终结大众文化的“同频时代“，但在一些人们心照不宣的地方，你依然能撞见全球乐迷共听一首歌的盛况。踏入“侠盗猎车手“的狂放世界，也许你刚劫来一辆跑车、一脚油门冲进霓虹夜色，车载音响里便恰巧炸响一首众人热议的当红金曲。Rockstar旗下这一久候多年的开放世界巨制系列终于在 2026 年冬迎来新作，而它的上线，也宣告着游戏产业中最独特的“音乐发现平台”之一强势回归—在现实中，传统调频广播也许举步维艰，但在《GTA》世界里，车载电台从未褪色，反而成了整座城市最鲜活的脉搏。
+>
+> —— 摘自 Apple Music《Grand Theft Auto VI: The Album》专辑简介
 
 <h1 align="center">Radio DIAL</h1>
 <p align="center"><sub>免费开源的 macOS 播放器。听全球直播电台和播客，也可以用 VI Radio 的全屏界面切台、点播和查看 Mac 状态。</sub></p>
 <h1 align="center">不试用，无付费，纯粹的电台。<br>为电台爱好者与 GTA 粉丝而打造。</h1>
 <p align="center"><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/latest">下载 macOS 版</a> · <a href="docs/USER_GUIDE.md#中文">使用指南</a> · <a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases">历史版本</a></p>
+
 
 ## ⚠️ 中国大陆用户请注意：网络说明与 B 站音源接入计划
 
@@ -22,12 +26,6 @@
 >
 > 部分在线电台的加载速度和播放稳定性仍取决于电台及网络环境。
 
-> [!NOTE]
-> **简体中文界面正在汉化中，敬请期待！**
-
-<p align="center">
-  <a href="assets/screenshots/product/01-radio-dial.webp"><img src="assets/screenshots/product/01-radio-dial.webp" width="100%" alt="macOS 上的 Radio DIAL 和 VI Radio 电台选择器" /></a>
-</p>
 
 ## 功能
 
