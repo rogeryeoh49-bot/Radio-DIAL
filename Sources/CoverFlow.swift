@@ -8,6 +8,25 @@ func coverFlowCardSize(in size: CGSize, fullScreen: Bool) -> CGFloat {
     return min(280, max(1, (size.height - 64) / 1.35), size.width * 0.31)
 }
 
+private struct CoverFlowEntryLayout: Layout {
+    let startSize: CGSize?
+    let progress: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(proposal) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let content = subviews.first else { return }
+        let size = startSize.map {
+            CGSize(width: $0.width + (bounds.width - $0.width) * progress,
+                   height: $0.height + (bounds.height - $0.height) * progress)
+        } ?? bounds.size
+        content.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                      proposal: ProposedViewSize(size))
+    }
+}
+
 struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable {
     @ObservedObject var dial: DialState
     @ObservedObject var artwork: CoverFlowArtwork
@@ -17,8 +36,9 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
     let options: Options
     let keyboardEnabled: Bool
     let supportsHDR: Bool
-    let fullScreenTransition: (entering: Bool, cardSize: CGFloat)?
+    let fullScreenTransition: (entering: Bool, cardSize: CGFloat, windowSize: CGSize?)?
     let layoutChanged: (CGSize) -> Void
+    let windowLayoutChanged: (CGSize) -> Void
     var fullScreenProgress: CGFloat
     var controlScale: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -73,206 +93,209 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
             ? playingAlbum ?? artwork.image(for: playingLogoURL).map { CoverFlowArtwork.stationFace(for: $0).image } : nil
         let highlight = highlightedCover.flatMap { $0.source === highlightSource ? $0.image : nil }
 
-        VStack(spacing: 0) {
-            HStack(spacing: 20 * controlScale) {
-                Text("Cover Flow").font(.custom("Punctum-Regular", size: 25 * controlScale))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                country(controlScale)
-                library
-                options
-            }
-            .buttonStyle(.borderless)
-            .font(fullScreen ? .system(size: 14 * controlScale, weight: .medium) : nil)
-            .padding(.horizontal, 29 * controlScale)
-            .padding(.vertical, 20 * controlScale)
-
-            GeometryReader { geometry in
-                if station != nil {
-                    let windowedStart = fullScreenTransition.flatMap { $0.entering ? $0.cardSize : nil }
-                    let fullScreenStart = fullScreenTransition.flatMap { $0.entering ? nil : $0.cardSize }
-                    let windowedSize = windowedStart ?? coverFlowCardSize(in: geometry.size, fullScreen: false)
-                    let fullScreenSize = fullScreenStart ?? coverFlowCardSize(in: geometry.size, fullScreen: true)
-                    let size = windowedSize + (fullScreenSize - windowedSize) * fullScreenProgress
-                    // Keep extra cards laid out past both clipping edges.
-                    let radius = Int(ceil(geometry.size.width / (2 * max(1, size) * 0.245))) + 1
-                    let first = max(0, index - radius)
-                    let last = min(items.count - 1, index + radius)
-                    ZStack {
-                        ForEach(Array(items[first...last].enumerated()), id: \.element.id) { entry in
-                            let item = entry.element
-                            let distance = Double(first + entry.offset) - position
-                            let isCenter = first + entry.offset == index
-                            let turn = min(abs(distance), 1)
-                            let isPlaying = first + entry.offset == playingIndex
-                            ZStack(alignment: .bottom) {
-                            Button {
-                                activate(item, from: position)
-                            } label: {
-                                FlowCover(fallbackTitle: item.isUSRadio ? item.title : nil, image: artwork.image(for: item.stationArtwork),
-                                          album: item.isSelfRadio ? artwork.image(for: selfRadioArtwork)
-                                            : isPlaying && playingArtwork != item.stationArtwork ? artwork.image(for: playingArtwork) : nil,
-                                          albumOpacity: item.isSelfRadio
-                                            ? playbackFocus(at: position, playingIndex: first + entry.offset, includesEntry: false)
-                                            : isPlaying ? artworkFocus : 0,
-                                          highlight: isPlaying ? highlight : nil,
-                                          highlightOpacity: isPlaying && (dial.playback == .playing || paused) ? artworkFocus * (1 - pauseAppearance) : 0,
-                                          dimming: (0.075 + (0.125 + 0.07 * dwellAmount) * focus) * turn,
-                                          blackOverlayOpacity: 0.20 * dwellAmount * focus * turn,
-                                          size: size)
-                                    .anchorPreference(key: CoverTopKey.self, value: .bounds) { isCenter ? $0 : nil }
-                                    .contentShape(Rectangle())
-                                    .overlay(alignment: .top) {
-                                        if dial.prefs.favorites.contains(where: { $0.id == item.id }) {
-                                            Image(systemName: "star.fill")
-                                                .font(.system(size: 15 * controlScale, weight: .semibold))
-                                                .foregroundStyle(Color(rgb: 0xF7C76A))
-                                                .offset(y: -29 * controlScale)
-                                                .allowsHitTesting(false)
-                                                .accessibilityHidden(true)
-                                        }
-                                    }
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(item.interfaceTitle)
-                            .accessibilityAddTraits(isCenter ? .isSelected : [])
-                            .rotation3DEffect(.degrees(reduceMotion ? 0 : (distance < 0 ? 54 : -54) * turn),
-                                              axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                            .scaleEffect(1 - 0.23 * turn + (isPlaying ? (0.13 + 0.10 * dwellAmount) * focus : 0))
-                            .offset(x: horizontalOffset(distance, size: size, focus: focus, dwell: dwellAmount))
-                            .onHover { hovering in
-                                if isPlaying && isCenter { setSongCoverHover(hovering) }
-                            }
-                            if isPlaying, isCenter, focused, !dial.track.isEmpty,
-                               let url = dial.appleMusicURL,
-                               songCoverHovered || songLinkHovered {
-                                CoverFlowAppleMusicButton(url: url, controlScale: controlScale)
-                                .offset(y: 47 * controlScale + size * (0.13 + 0.10 * dwellAmount) * focus / 2)
-                                .onHover { hovering in
-                                    songLinkHovered = hovering
-                                    setSongCoverHover(hovering)
-                                }
-                            }
-                            }
-                            .zIndex(Double(5 - abs(distance)))
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.top, 38 * controlScale)
-                    .padding(.bottom, size * 0.16)
-                    .background {
-                        CoverFlowInput(
-                            playShortcut: AppShortcutAction.playPause.binding(in: dial.prefs.shortcuts),
-                            keyboardEnabled: keyboardEnabled,
-                            scroll: { delta, delay in
-                                scroll(delta, pointSpacing: size * 0.69, settleAfter: delay)
-                            },
-                            play: { if let station { playSelection(station, from: position, focused: focused) } },
-                            hold: { direction in
-                                if let direction { beginKeyHold(direction, from: index, items: items) }
-                                else { endKeyHold() }
-                            }
-                        )
-                    }
-                    .contentShape(Rectangle())
-                    .gesture(DragGesture(minimumDistance: 24).onEnded { drag in
-                        if abs(drag.translation.width) > abs(drag.translation.height) {
-                            browse(index + (drag.translation.width < 0 ? 1 : -1), items: items)
-                        }
-                    })
-                } else {
-                    ContentUnavailableView(uiText("No radio stations"), systemImage: "radio")
-                }
-            }
-            .onGeometryChange(for: CGSize.self, of: { $0.size }, action: layoutChanged)
-
-            VStack(spacing: 7 * controlScale) {
-                Text(station?.interfaceTitle ?? " ")
-                    .font(fullScreen ? .system(size: 17 * controlScale, weight: .semibold) : .title3.weight(.semibold))
-                    .lineLimit(1)
-                    .overlay(alignment: .top) {
-                        if let station {
-                            let saved = dial.prefs.favorites.contains { $0.id == station.id }
-                            Button { dial.favorite(station) } label: {
-                                Image(systemName: saved ? "star.fill" : "star")
-                                    .font(.system(size: 14 * controlScale, weight: .semibold))
-                                    .foregroundStyle(saved ? Color(rgb: 0xF7C76A) : .white)
-                                    .padding(7 * controlScale)
-                                    .background(.black.opacity(0.55), in: Circle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(saved ? "Remove favorite" : "Add favorite")
-                            .opacity(stationNameHovered ? 1 : 0)
-                            .allowsHitTesting(stationNameHovered)
-                            .offset(y: -34 * controlScale)
-                        }
-                    }
-                    .padding(.top, 34 * controlScale)
-                    .contentShape(Rectangle())
-                    .onHover { stationNameHovered = $0 }
-                Text(trackDetail.isEmpty ? " " : trackDetail)
-                    .font(fullScreen ? .system(size: 12 * controlScale) : .callout)
-                    .foregroundStyle(.secondary).lineLimit(1)
-                    .opacity(station?.isSelfRadio == true ? 1 : artworkFocus)
-                    .accessibilityHidden(trackDetail.isEmpty || (station?.isSelfRadio != true && !focused))
-                HStack(spacing: 25 * controlScale) {
-                    Button { browse(index - 1, items: items) } label: { Image(systemName: "chevron.left") }
-                        .accessibilityLabel(uiText("Previous cover")).disabled(index <= 0)
-                    Button {
-                        if let station { playSelection(station, from: position, focused: focused) }
-                    } label: {
-                        ZStack {
-                            Image(systemName: "pause.fill").opacity(1 - playIconOpacity)
-                            Image(systemName: "play.fill").opacity(playIconOpacity)
-                        }
-                        .font(.system(size: 15 * controlScale, weight: .semibold))
-                        .frame(width: 42 * controlScale, height: 42 * controlScale)
-                        .background(.white.opacity(0.13), in: Circle())
-                    }
-                    .accessibilityLabel(focused && dial.playback == .playing ? "Pause" : "Play")
-                    .disabled(station == nil)
-                    Button { browse(index + 1, items: items) } label: { Image(systemName: "chevron.right") }
-                        .accessibilityLabel(uiText("Next cover")).disabled(index >= items.count - 1)
+        CoverFlowEntryLayout(startSize: fullScreenTransition?.windowSize, progress: fullScreenProgress) {
+            VStack(spacing: 0) {
+                HStack(spacing: 20 * controlScale) {
+                    Text("Cover Flow").font(.custom("Punctum-Regular", size: 25 * controlScale))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    country(controlScale)
+                    library
+                    options
                 }
                 .buttonStyle(.borderless)
                 .font(fullScreen ? .system(size: 14 * controlScale, weight: .medium) : nil)
-                .gettingStartedHighlight(dial.gettingStartedStep == .coverFlow)
-                if let source = dial.source, source.isStation, dial.playback != .stopped {
-                    Button { revealPlayingStation(from: position, items: items) } label: {
-                        PlayingStatusLabel(
-                            text: dial.status,
-                            playingText: paused && dial.status == "Paused" ? "Playing \(source.title)" : dial.status,
-                            pauseAppearance: dial.status == "Paused" || dial.status.hasPrefix("Playing ") ? pauseAppearance : 0,
-                            controlScale: controlScale
-                        )
+                .padding(.horizontal, 29 * controlScale)
+                .padding(.vertical, 20 * controlScale)
+
+                GeometryReader { geometry in
+                    if station != nil {
+                        let windowedStart = fullScreenTransition.flatMap { $0.entering ? $0.cardSize : nil }
+                        let fullScreenStart = fullScreenTransition.flatMap { $0.entering ? nil : $0.cardSize }
+                        let windowedSize = windowedStart ?? coverFlowCardSize(in: geometry.size, fullScreen: false)
+                        let fullScreenSize = fullScreenStart ?? coverFlowCardSize(in: geometry.size, fullScreen: true)
+                        let size = windowedSize + (fullScreenSize - windowedSize) * fullScreenProgress
+                        // Keep extra cards laid out past both clipping edges.
+                        let radius = Int(ceil(geometry.size.width / (2 * max(1, size) * 0.245))) + 1
+                        let first = max(0, index - radius)
+                        let last = min(items.count - 1, index + radius)
+                        ZStack {
+                            ForEach(Array(items[first...last].enumerated()), id: \.element.id) { entry in
+                                let item = entry.element
+                                let distance = Double(first + entry.offset) - position
+                                let isCenter = first + entry.offset == index
+                                let turn = min(abs(distance), 1)
+                                let isPlaying = first + entry.offset == playingIndex
+                                ZStack(alignment: .bottom) {
+                                Button {
+                                    activate(item, from: position)
+                                } label: {
+                                    FlowCover(fallbackTitle: item.isUSRadio ? item.title : nil, image: artwork.image(for: item.stationArtwork),
+                                              album: item.isSelfRadio ? artwork.image(for: selfRadioArtwork)
+                                                : isPlaying && playingArtwork != item.stationArtwork ? artwork.image(for: playingArtwork) : nil,
+                                              albumOpacity: item.isSelfRadio
+                                                ? playbackFocus(at: position, playingIndex: first + entry.offset, includesEntry: false)
+                                                : isPlaying ? artworkFocus : 0,
+                                              highlight: isPlaying ? highlight : nil,
+                                              highlightOpacity: isPlaying && (dial.playback == .playing || paused) ? artworkFocus * (1 - pauseAppearance) : 0,
+                                              dimming: (0.075 + (0.125 + 0.07 * dwellAmount) * focus) * turn,
+                                              blackOverlayOpacity: 0.20 * dwellAmount * focus * turn,
+                                              size: size)
+                                        .anchorPreference(key: CoverTopKey.self, value: .bounds) { isCenter ? $0 : nil }
+                                        .contentShape(Rectangle())
+                                        .overlay(alignment: .top) {
+                                            if dial.prefs.favorites.contains(where: { $0.id == item.id }) {
+                                                Image(systemName: "star.fill")
+                                                    .font(.system(size: 15 * controlScale, weight: .semibold))
+                                                    .foregroundStyle(Color(rgb: 0xF7C76A))
+                                                    .offset(y: -29 * controlScale)
+                                                    .allowsHitTesting(false)
+                                                    .accessibilityHidden(true)
+                                            }
+                                        }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(item.interfaceTitle)
+                                .accessibilityAddTraits(isCenter ? .isSelected : [])
+                                .rotation3DEffect(.degrees(reduceMotion ? 0 : (distance < 0 ? 54 : -54) * turn),
+                                                  axis: (x: 0, y: 1, z: 0), perspective: 0.55)
+                                .scaleEffect(1 - 0.23 * turn + (isPlaying ? (0.13 + 0.10 * dwellAmount) * focus : 0))
+                                .offset(x: horizontalOffset(distance, size: size, focus: focus, dwell: dwellAmount))
+                                .onHover { hovering in
+                                    if isPlaying && isCenter { setSongCoverHover(hovering) }
+                                }
+                                if isPlaying, isCenter, focused, !dial.track.isEmpty,
+                                   let url = dial.appleMusicURL,
+                                   songCoverHovered || songLinkHovered {
+                                    CoverFlowAppleMusicButton(url: url, controlScale: controlScale)
+                                    .offset(y: 47 * controlScale + size * (0.13 + 0.10 * dwellAmount) * focus / 2)
+                                    .onHover { hovering in
+                                        songLinkHovered = hovering
+                                        setSongCoverHover(hovering)
+                                    }
+                                }
+                                }
+                                .zIndex(Double(5 - abs(distance)))
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(.top, 38 * controlScale)
+                        .padding(.bottom, size * 0.16)
+                        .background {
+                            CoverFlowInput(
+                                playShortcut: AppShortcutAction.playPause.binding(in: dial.prefs.shortcuts),
+                                keyboardEnabled: keyboardEnabled,
+                                scroll: { delta, delay in
+                                    scroll(delta, pointSpacing: size * 0.69, settleAfter: delay)
+                                },
+                                play: { if let station { playSelection(station, from: position, focused: focused) } },
+                                hold: { direction in
+                                    if let direction { beginKeyHold(direction, from: index, items: items) }
+                                    else { endKeyHold() }
+                                }
+                            )
+                        }
+                        .contentShape(Rectangle())
+                        .gesture(DragGesture(minimumDistance: 24).onEnded { drag in
+                            if abs(drag.translation.width) > abs(drag.translation.height) {
+                                browse(index + (drag.translation.width < 0 ? 1 : -1), items: items)
+                            }
+                        })
+                    } else {
+                        ContentUnavailableView(uiText("No radio stations"), systemImage: "radio")
                     }
-                    .buttonStyle(.plain)
-                    .help(uiText("Show the current station"))
-                    .accessibilityHint(uiText("Shows the current station in Cover Flow"))
-                } else {
-                    Text(localizedPlaybackStatus(dial.status))
-                        .font(fullScreen ? .system(size: 11 * controlScale) : .caption)
+                }
+                .onGeometryChange(for: CGSize.self, of: { $0.size }, action: layoutChanged)
+
+                VStack(spacing: 7 * controlScale) {
+                    Text(station?.interfaceTitle ?? " ")
+                        .font(fullScreen ? .system(size: 17 * controlScale, weight: .semibold) : .title3.weight(.semibold))
+                        .lineLimit(1)
+                        .overlay(alignment: .top) {
+                            if let station {
+                                let saved = dial.prefs.favorites.contains { $0.id == station.id }
+                                Button { dial.favorite(station) } label: {
+                                    Image(systemName: saved ? "star.fill" : "star")
+                                        .font(.system(size: 14 * controlScale, weight: .semibold))
+                                        .foregroundStyle(saved ? Color(rgb: 0xF7C76A) : .white)
+                                        .padding(7 * controlScale)
+                                        .background(.black.opacity(0.55), in: Circle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(saved ? "Remove favorite" : "Add favorite")
+                                .opacity(stationNameHovered ? 1 : 0)
+                                .allowsHitTesting(stationNameHovered)
+                                .offset(y: -34 * controlScale)
+                            }
+                        }
+                        .padding(.top, 34 * controlScale)
+                        .contentShape(Rectangle())
+                        .onHover { stationNameHovered = $0 }
+                    Text(trackDetail.isEmpty ? " " : trackDetail)
+                        .font(fullScreen ? .system(size: 12 * controlScale) : .callout)
                         .foregroundStyle(.secondary).lineLimit(1)
-                        .padding(.vertical, 3)
+                        .opacity(station?.isSelfRadio == true ? 1 : artworkFocus)
+                        .accessibilityHidden(trackDetail.isEmpty || (station?.isSelfRadio != true && !focused))
+                    HStack(spacing: 25 * controlScale) {
+                        Button { browse(index - 1, items: items) } label: { Image(systemName: "chevron.left") }
+                            .accessibilityLabel(uiText("Previous cover")).disabled(index <= 0)
+                        Button {
+                            if let station { playSelection(station, from: position, focused: focused) }
+                        } label: {
+                            ZStack {
+                                Image(systemName: "pause.fill").opacity(1 - playIconOpacity)
+                                Image(systemName: "play.fill").opacity(playIconOpacity)
+                            }
+                            .font(.system(size: 15 * controlScale, weight: .semibold))
+                            .frame(width: 42 * controlScale, height: 42 * controlScale)
+                            .background(.white.opacity(0.13), in: Circle())
+                        }
+                        .accessibilityLabel(focused && dial.playback == .playing ? "Pause" : "Play")
+                        .disabled(station == nil)
+                        Button { browse(index + 1, items: items) } label: { Image(systemName: "chevron.right") }
+                            .accessibilityLabel(uiText("Next cover")).disabled(index >= items.count - 1)
+                    }
+                    .buttonStyle(.borderless)
+                    .font(fullScreen ? .system(size: 14 * controlScale, weight: .medium) : nil)
+                    .gettingStartedHighlight(dial.gettingStartedStep == .coverFlow)
+                    if let source = dial.source, source.isStation, dial.playback != .stopped {
+                        Button { revealPlayingStation(from: position, items: items) } label: {
+                            PlayingStatusLabel(
+                                text: dial.status,
+                                playingText: paused && dial.status == "Paused" ? "Playing \(source.title)" : dial.status,
+                                pauseAppearance: dial.status == "Paused" || dial.status.hasPrefix("Playing ") ? pauseAppearance : 0,
+                                controlScale: controlScale
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .help(uiText("Show the current station"))
+                        .accessibilityHint(uiText("Shows the current station in Cover Flow"))
+                    } else {
+                        Text(localizedPlaybackStatus(dial.status))
+                            .font(fullScreen ? .system(size: 11 * controlScale) : .caption)
+                            .foregroundStyle(.secondary).lineLimit(1)
+                            .padding(.vertical, 3)
+                    }
+                }
+                .padding(.horizontal, 28)
+                .padding(.bottom, 23 * controlScale)
+            }
+            .overlayPreferenceValue(CoverTopKey.self) { anchor in
+                GeometryReader { geometry in
+                    if let anchor, let station {
+                        let label = frequencyLookup.frequencies[station.id].map { String(format: "%.1f FM", $0) }
+                            ?? fmFrequency(station.title).map { $0 + " FM" } ?? (station.isSelfRadio ? "SYSTEM AUDIO" : "ONLINE")
+                        Text(label)
+                            .font(.custom("Punctum-Regular", size: 24 * controlScale))
+                            .foregroundStyle(.white.opacity(0.8))
+                            .position(x: geometry.size.width / 2, y: max(48 * controlScale, geometry[anchor].minY / 2))
+                            .allowsHitTesting(false)
+                            .accessibilityLabel(label)
+                    }
                 }
             }
-            .padding(.horizontal, 28)
-            .padding(.bottom, 23 * controlScale)
         }
-        .overlayPreferenceValue(CoverTopKey.self) { anchor in
-            GeometryReader { geometry in
-                if let anchor, let station {
-                    let label = frequencyLookup.frequencies[station.id].map { String(format: "%.1f FM", $0) }
-                        ?? fmFrequency(station.title).map { $0 + " FM" } ?? (station.isSelfRadio ? "SYSTEM AUDIO" : "ONLINE")
-                    Text(label)
-                        .font(.custom("Punctum-Regular", size: 24 * controlScale))
-                        .foregroundStyle(.white.opacity(0.8))
-                        .position(x: geometry.size.width / 2, y: max(48 * controlScale, geometry[anchor].minY / 2))
-                        .allowsHitTesting(false)
-                        .accessibilityLabel(label)
-                }
-            }
-        }
+        .onGeometryChange(for: CGSize.self, of: { $0.size }, action: windowLayoutChanged)
         .focusEffectDisabled()
         .foregroundStyle(.white)
         .background {

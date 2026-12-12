@@ -26,6 +26,7 @@ enum RadioDialApp {
 // Used to capture the outgoing size without invalidating the window during layout.
 private final class CoverFlowLayoutMeasurement {
     var size: CGSize?
+    var windowSize: CGSize?
 }
 
 private struct DialWindow: View {
@@ -57,7 +58,7 @@ private struct DialWindow: View {
     @State private var coverFlowSupportsHDR = false
     @State private var coverFlowFullScreenSize: CGSize?
     @State private var coverFlowLayout = CoverFlowLayoutMeasurement()
-    @State private var coverFlowTransition: (id: UUID, entering: Bool, cardSize: CGFloat)?
+    @State private var coverFlowTransition: (id: UUID, entering: Bool, cardSize: CGFloat, windowSize: CGSize?)?
     private enum CountrySelection: Hashable {
         case all
         case pinned(String)
@@ -143,7 +144,8 @@ private struct DialWindow: View {
                 guard let changedWindow = note.object as? NSWindow, changedWindow === window,
                       dial.prefs.theme == "Cover Flow", !reduceMotion, let layout = coverFlowLayout.size else { return }
                 let entering = note.name == NSWindow.willEnterFullScreenNotification
-                coverFlowTransition = (UUID(), entering, coverFlowCardSize(in: layout, fullScreen: !entering))
+                coverFlowTransition = (UUID(), entering, coverFlowCardSize(in: layout, fullScreen: !entering),
+                                       entering ? coverFlowLayout.windowSize : nil)
             }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)
             .merge(with: NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification))) { note in
@@ -201,8 +203,9 @@ private struct DialWindow: View {
                 CoverFlow(dial: dial, artwork: coverFlowArtwork, country: coverFlowCountry, library: stationLibraryButton, options: optionsMenu,
                           keyboardEnabled: !showReceiverLibrary && dial.pane == nil,
                           supportsHDR: coverFlowSupportsHDR,
-                          fullScreenTransition: coverFlowTransition.map { ($0.entering, $0.cardSize) },
+                          fullScreenTransition: coverFlowTransition.map { ($0.entering, $0.cardSize, $0.windowSize) },
                           layoutChanged: { coverFlowLayout.size = $0 },
+                          windowLayoutChanged: { coverFlowLayout.windowSize = $0 },
                           fullScreenProgress: coverFlowFullScreenSize == nil ? 0 : 1,
                           controlScale: coverFlowControlScale)
             } else {
