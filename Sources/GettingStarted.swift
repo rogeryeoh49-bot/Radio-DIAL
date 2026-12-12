@@ -32,26 +32,26 @@ struct GettingStarted: View {
                 .font(.system(size: 26, weight: .medium))
                 .foregroundStyle(tutorialAccent)
                 .accessibilityHidden(true)
-            Text("Welcome to Radio Dial")
+            Text(uiText("Welcome to Radio Dial"))
                 .font(.system(size: 30, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
-            Text("Take a quick tour of the app in four steps.")
+            Text(uiText("Take a quick tour of the app in four steps."))
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 9) {
-                Text("Optional permissions for Self Radio").font(.subheadline.weight(.semibold))
+                Text(uiText("Optional permissions for Self Radio")).font(.subheadline.weight(.semibold))
                 permission("System Audio Recording", detail: "Detect audio from other apps.", pane: "Privacy_AudioCapture",
                            verified: selfRadio.audioAccessVerified || audioCheckPassed, checking: audioCheck != nil, check: checkAudio)
                 permission("Automation", detail: "Control \(musicApp.name) and read song info.", pane: "Privacy_Automation",
                            verified: automationAllowed, checking: automationCheck != nil, check: checkAutomation)
-                Text("Allow access when macOS asks as you use Self Radio.")
+                Text(uiText("Allow access when macOS asks as you use Self Radio."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()
             HStack {
-                Button("Skip", action: skip).keyboardShortcut(.cancelAction)
+                Button(uiText("Skip"), action: skip).keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Start Tour", action: start)
+                Button(uiText("Start Tour"), action: start)
                     .buttonStyle(.borderedProminent)
                     .tint(tutorialAccent)
                     .foregroundStyle(.black)
@@ -79,8 +79,8 @@ struct GettingStarted: View {
                             checking: Bool, check: @escaping () -> Void) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.medium))
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                Text(uiText(title)).font(.subheadline.weight(.medium))
+                Text(uiText(detail)).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if verified {
@@ -91,7 +91,7 @@ struct GettingStarted: View {
                 Button(checking ? "Checking…" : "Check", action: check)
                     .disabled(checking)
                     .accessibilityLabel("Check \(title) access")
-                Link("Open Settings", destination: URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")!)
+                Link(uiText("Open Settings"), destination: URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")!)
                     .accessibilityLabel("Open \(title) settings")
             }
         }
@@ -100,7 +100,7 @@ struct GettingStarted: View {
     private func checkAudio() {
         prepareAudio()
         audioCheck = Task {
-            let verified = await SystemAudioDetector.verifyAccess()
+            let verified = await selfRadio.verifyAudioAccess()
             if !Task.isCancelled { audioCheckPassed = verified; audioCheck = nil }
         }
     }
@@ -162,8 +162,8 @@ struct GettingStartedHint: View {
                 Button(action: skip) { Image(systemName: "xmark") }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .help("End tutorial")
-                    .accessibilityLabel("End tutorial")
+                    .help(uiText("End tutorial"))
+                    .accessibilityLabel(uiText("End tutorial"))
             }
         }
         .font(.subheadline.weight(.medium))

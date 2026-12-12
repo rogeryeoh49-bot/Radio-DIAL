@@ -111,7 +111,7 @@ final class VehicleControlManager: ObservableObject {
 
     func observe() async {
         defer {
-            Task { await releaseLightingOverrides() }
+            Task { await hardware.releaseLightingOverrides(leavingVehicle: true) }
         }
         refreshAudio()
         while !Task.isCancelled {
@@ -240,9 +240,10 @@ private actor VehicleControlHardware {
         return await confirm { nightShift.isActive() == !active }
     }
 
-    func releaseLightingOverrides() {
-        releaseKeyboardOverride()
+    func releaseLightingOverrides(leavingVehicle: Bool = false) {
+        if !leavingVehicle { releaseKeyboardOverride() }
         for control in Array(lightOverrides.keys) {
+            if leavingVehicle, control == .headlights, lightOverrides[control]?.level == 1 { continue }
             guard let device = backlight(control), let reading = device.read() else {
                 lightOverrides[control] = nil
                 continue

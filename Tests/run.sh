@@ -16,7 +16,7 @@ swiftc Sources/KeyboardShortcuts.swift Tests/KeyboardShortcutsTests.swift -o "$t
 "$task_tmp/shortcuts"
 swiftc Sources/VIRadioBackdrop.swift Tests/VIRadioBackdropTests.swift -o "$task_tmp/backdrop"
 "$task_tmp/backdrop"
-swiftc Sources/{VIRadioNavigation,GTARadioCatalog,GTARadioPlaybackManager,Catalog,USStationArtwork}.swift \
+swiftc Sources/{AppData,InterfaceLanguage,VIRadioNavigation,GTARadioCatalog,GTARadioPlaybackManager,Catalog,USStationArtwork}.swift \
     Tests/GTARadioTests.swift -o "$task_tmp/gta-radio"
 "$task_tmp/gta-radio" Resources/GTARadio
 if [[ -n ${RADIO_DIAL_TEST_GTA_RESOURCES:-} ]]; then
@@ -36,7 +36,7 @@ swiftc -D DEBUG Sources/LocalUsageDashboard.swift Sources/UsageStatistics.swift 
 "$task_tmp/usage-statistics-debug"
 
 if [[ ${1:-} == --audio ]]; then
-    swiftc Sources/{Audio,Catalog,LocalUsageDashboard,PlaylistMetadata,TrackMetadata,USStationArtwork,UsageStatistics,VISelectionTone}.swift \
+    swiftc Sources/{AppData,Audio,Catalog,LocalUsageDashboard,PlaylistMetadata,TrackMetadata,USStationArtwork,UsageStatistics,VISelectionTone}.swift \
         Tests/PlaybackOutputTests.swift -o "$task_tmp/playback-output"
     "$task_tmp/playback-output"
 fi

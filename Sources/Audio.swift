@@ -12,7 +12,7 @@ enum AudioTools {
     }
 
     static func temporary(_ suffix: String) -> URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("RadioDial-\(UUID()).\(suffix)")
+        AppData.temporaryDirectory.appendingPathComponent("RadioDial-\(UUID()).\(suffix)")
     }
 
     static let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)!
@@ -305,9 +305,11 @@ final class StreamAudio {
     func stopRecording() { capture.finish() }
     func afterRecordingsSaved(_ handler: @escaping () -> Void) { capture.afterSaved(handler) }
     func splitRecording(_ title: String) { capture.split(title) }
-    func recognitionSample() throws -> URL {
+    func resetRecognitionSample() { reader?.resetRecognitionSample() }
+
+    func recognitionSample(minimumPackets: Int = 61) throws -> URL {
         guard let reader else { throw DialError.noAudio }
-        return try reader.sample()
+        return try reader.sample(minimumPackets: minimumPackets)
     }
 }
 
@@ -529,9 +531,11 @@ private final class Decoder {
         DispatchQueue.main.async { self.onExit(wasStarted, message) }
     }
 
-    func sample() throws -> URL {
+    func resetRecognitionSample() { lock.withLock { snippets.removeAll(keepingCapacity: true) } }
+
+    func sample(minimumPackets: Int) throws -> URL {
         let packets = lock.withLock { snippets }
-        guard packets.count > 60 else { throw DialError.noAudio }
+        guard packets.count >= minimumPackets else { throw DialError.noAudio }
         let url = AudioTools.temporary("wav")
         let file = try AVAudioFile(forWriting: url, settings: [
             AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 2, AVLinearPCMBitDepthKey: 16

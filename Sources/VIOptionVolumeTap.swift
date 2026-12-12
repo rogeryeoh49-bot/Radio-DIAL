@@ -21,6 +21,7 @@ final class VIOptionVolumeTap {
     private var tap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var mediaSource: CGEventSource?
+    private var onVolumeKey: (() -> Void)?
     private var consumesOptionSpace: (() -> Bool)?
     private var optionSpacePressed = false
     private var didRequestPermission = false
@@ -39,7 +40,8 @@ final class VIOptionVolumeTap {
         }
     }
 
-    func start(consumesOptionSpace: @escaping () -> Bool, onFailure: @escaping (Failure) -> Void) {
+    func start(consumesOptionSpace: @escaping () -> Bool, onVolumeKey: @escaping () -> Void,
+               onFailure: @escaping (Failure) -> Void) {
         guard tap == nil else { return }
         let trusted = AXIsProcessTrusted()
         let canPost = CGPreflightPostEventAccess()
@@ -74,6 +76,7 @@ final class VIOptionVolumeTap {
         self.mediaSource = mediaSource
         self.runLoopSource = source
         self.consumesOptionSpace = consumesOptionSpace
+        self.onVolumeKey = onVolumeKey
         self.onFailure = onFailure
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
@@ -92,6 +95,7 @@ final class VIOptionVolumeTap {
         runLoopSource = nil
         mediaSource = nil
         consumesOptionSpace = nil
+        onVolumeKey = nil
         optionSpacePressed = false
         onFailure = nil
     }
@@ -115,13 +119,17 @@ final class VIOptionVolumeTap {
             }
         }
         guard type == Self.mediaType,
-              event.flags.intersection(Self.modifiers) == .maskAlternate,
               let original = NSEvent(cgEvent: event), original.subtype.rawValue == 8 else {
             return Unmanaged.passUnretained(event)
         }
         let key = Int32((original.data1 >> 16) & 0xFFFF)
         let state = (original.data1 >> 8) & 0xFF
-        guard [NX_KEYTYPE_SOUND_UP, NX_KEYTYPE_SOUND_DOWN, NX_KEYTYPE_MUTE].contains(key),
+        if state == 0x0A, key == NX_KEYTYPE_SOUND_UP || key == NX_KEYTYPE_SOUND_DOWN {
+            let callback = onVolumeKey
+            DispatchQueue.main.async { callback?() }
+        }
+        guard event.flags.intersection(Self.modifiers) == .maskAlternate,
+              [NX_KEYTYPE_SOUND_UP, NX_KEYTYPE_SOUND_DOWN, NX_KEYTYPE_MUTE].contains(key),
               state == 0x0A || state == 0x0B,
               let mediaSource,
               let replacement = NSEvent.otherEvent(with: .systemDefined, location: original.locationInWindow,

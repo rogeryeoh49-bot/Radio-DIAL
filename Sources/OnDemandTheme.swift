@@ -65,7 +65,7 @@ struct OnDemandTheme: View {
                 .tracking(1.4)
             Spacer()
             Button(action: returnToRadio) {
-                Label("Radio", systemImage: "antenna.radiowaves.left.and.right")
+                Label(uiText("Radio"), systemImage: "antenna.radiowaves.left.and.right")
                     .font(.system(size: 13, weight: .semibold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
@@ -78,8 +78,8 @@ struct OnDemandTheme: View {
                     .frame(width: 29, height: 29)
             }
             .buttonStyle(OnDemandControlStyle())
-            .accessibilityLabel("Settings")
-            .help("Settings")
+            .accessibilityLabel(uiText("Settings"))
+            .help(uiText("Settings"))
         }
     }
 
@@ -91,14 +91,14 @@ struct OnDemandTheme: View {
                     Image(decorative: cover, scale: 1)
                         .resizable()
                         .scaledToFit()
-                        .accessibilityLabel("Album artwork")
+                        .accessibilityLabel(uiText("Album artwork"))
                 } else if let logo {
                     Image(nsImage: logo)
                         .resizable()
                         .scaledToFit()
-                        .accessibilityLabel(station.name)
+                        .accessibilityLabel(uiText(station.name))
                 } else {
-                    Text(station.name)
+                    Text(uiText(station.name))
                         .font(.custom("BarlowCondensed-SemiBold", size: compact ? 19 : 31))
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
@@ -139,7 +139,7 @@ struct OnDemandTheme: View {
                             .frame(width: compact ? 18 : 28, height: compact ? 18 : 28)
                             .accessibilityHidden(true)
                     }
-                    Text(station.name)
+                    Text(uiText(station.name))
                         .font(.custom("BarlowCondensed-SemiBold", size: compact ? 15 : 22))
                         .foregroundStyle(pink)
                         .lineLimit(1)
@@ -165,7 +165,7 @@ struct OnDemandTheme: View {
                         .padding(.top, compact ? 0 : 6)
                 }
             } else {
-                Text(station.name)
+                Text(uiText(station.name))
                     .font(.custom("BarlowCondensed-SemiBold", size: compact ? 24 : 52))
                     .lineLimit(2)
                     .minimumScaleFactor(0.65)
@@ -244,7 +244,7 @@ private struct OnDemandTimeline: View {
     var body: some View {
         VStack(spacing: 4) {
             HStack {
-                Text("PLAYBACK TIMELINE").tracking(2)
+                Text(uiText("PLAYBACK TIMELINE")).tracking(2)
                 Spacer()
                 Text(timeline == nil ? "—%" : "\(Int((progress * 100).rounded()))%")
             }
@@ -285,7 +285,7 @@ private struct OnDemandTimeline: View {
             }
             .frame(height: 20)
             .accessibilityElement()
-            .accessibilityLabel("Playback timeline")
+            .accessibilityLabel(uiText("Playback timeline"))
             .accessibilityValue(timeText(timeline == nil ? nil : position))
             .accessibilityAdjustableAction { direction in
                 guard let timeline else { return }
@@ -300,10 +300,10 @@ private struct OnDemandTimeline: View {
                 Spacer()
                 Text(timeline.map { "−" + timeText($0.duration - position) } ?? "−—:—")
                     .foregroundStyle(muted)
-                    .accessibilityLabel("Remaining time")
+                    .accessibilityLabel(uiText("Remaining time"))
                 Spacer()
                 Text(timeText(timeline?.duration))
-                    .accessibilityLabel("Total duration")
+                    .accessibilityLabel(uiText("Total duration"))
             }
             .monospacedDigit()
         }

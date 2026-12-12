@@ -2,7 +2,23 @@ import Foundation
 
 struct GTARadioStation: Identifiable, Codable {
     let id: String
-    let name: String
+    private let originalName: String
+    private var nameZH: String?
+    var name: String { Self.usesChinese ? nameZH ?? originalName : originalName }
+
+    static var usesChinese: Bool { InterfaceLanguage.isChinese }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, originalName = "name", nameZH, logoFilename, description, sources
+    }
+
+    init(id: String, name: String, logoFilename: String?, description: String?, sources: [GTARadioSource]) {
+        self.id = id
+        originalName = name
+        self.logoFilename = logoFilename
+        self.description = description
+        self.sources = sources
+    }
     let logoFilename: String?
     let description: String?
     let sources: [GTARadioSource]
@@ -21,11 +37,21 @@ struct GTARadioSource: Codable {
 
 struct GTARadioTrack: Decodable, Equatable {
     let start: Int
-    let title: String
-    let artist: String
+    private let originalTitle: String
+    private let originalArtist: String
+    private let titleZH: String?
+    private let artistZH: String?
+
+    var title: String { GTARadioStation.usesChinese ? titleZH ?? originalTitle : originalTitle }
+    var artist: String { GTARadioStation.usesChinese ? artistZH ?? originalArtist : originalArtist }
+
+    private enum CodingKeys: String, CodingKey {
+        case start, originalTitle = "title", originalArtist = "artist", titleZH, artistZH
+    }
 
     var appleMusicURL: URL? {
-        GTARadioMusicLinks.links[GTARadioMusicLinks.Key(title: title, artist: artist)]
+        Catalog.verifiedOnDemandMatch(title: title, artist: artist)?.appleMusicURL
+            ?? GTARadioMusicLinks.links[GTARadioMusicLinks.Key(title: title, artist: artist)]
     }
 
     var appleMusicSearchURL: URL? {

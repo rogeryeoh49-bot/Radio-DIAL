@@ -27,6 +27,8 @@ final class GTARadioPlaybackManager: ObservableObject {
     @Published private(set) var wantsToPlay = false
     private var generation = 0
     private var startTask: Task<Void, Never>?
+    private var reportedStart = false
+    var onPlaybackStarted: (() -> Void)?
 
     init(adapters: [GTARadioSource.Kind: any GTARadioPlaybackAdapter] = [:]) {
         self.adapters = adapters
@@ -54,6 +56,7 @@ final class GTARadioPlaybackManager: ObservableObject {
                 guard !Task.isCancelled, let self, generation == session else { return }
                 state = wantsToPlay ? .playing(stationID: station.id) : .paused(stationID: station.id)
                 startTask = nil
+                reportStartIfPlaying()
             } catch {
                 guard !Task.isCancelled, let self, generation == session else { return }
                 stop()
@@ -70,6 +73,13 @@ final class GTARadioPlaybackManager: ObservableObject {
         case .paused(let id) where playing: state = .playing(stationID: id)
         default: break
         }
+        reportStartIfPlaying()
+    }
+
+    private func reportStartIfPlaying() {
+        guard !reportedStart, case .playing = state else { return }
+        reportedStart = true
+        onPlaybackStarted?()
     }
 
     var activeStationID: String? {
@@ -104,6 +114,7 @@ final class GTARadioPlaybackManager: ObservableObject {
 
     func stop() {
         generation += 1
+        reportedStart = false
         wantsToPlay = false
         startTask?.cancel()
         startTask = nil

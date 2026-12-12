@@ -43,7 +43,7 @@ struct OnDemandProgramSidebar: View {
                 expanded.toggle()
                 if expanded { onOpen() }
             } label: {
-                Text("ON-AIR SCHEDULE")
+                Text(uiText("ON-AIR SCHEDULE"))
                     .font(.custom("BarlowCondensed-SemiBold", size: 15))
                     .viOutlined(width: 0.9, foreground: expanded ? VehicleRadioStatus.playing.color : .white)
                     .padding(.horizontal, 11)
@@ -121,11 +121,11 @@ private struct OnDemandProgramList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(station.name)
+                Text(uiText(uiText(station.name)))
                     .font(.custom("BarlowCondensed-SemiBold", size: 14))
                     .foregroundStyle(VIRadioPanelColor.subtitle)
                     .lineLimit(1)
-                Text("ON-AIR SCHEDULE")
+                Text(uiText("ON-AIR SCHEDULE"))
                     .font(.custom("BarlowCondensed-SemiBold", size: 21).weight(.bold))
             }
             .padding(.horizontal, 15)
@@ -135,7 +135,7 @@ private struct OnDemandProgramList: View {
 
             VStack(spacing: 10) {
                 if tracks.isEmpty {
-                    Text("No on-air schedule available")
+                    Text(uiText("No on-air schedule available"))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -166,7 +166,7 @@ private struct OnDemandProgramList: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.white.opacity(0.58))
                 .accessibilityHidden(true)
-            OnAirScheduleSearchField(text: $query, isEditing: $searchFocused)
+            OnAirScheduleSearchField(placeholder: uiText("Find a track"), text: $query, isEditing: $searchFocused)
                 .frame(maxWidth: .infinity)
 
             if !query.isEmpty {
@@ -176,7 +176,7 @@ private struct OnDemandProgramList: View {
                     Image(systemName: "xmark.circle.fill")
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Clear track search")
+                .accessibilityLabel(uiText("Clear track search"))
             }
         }
         .padding(.horizontal, 9)
@@ -191,7 +191,7 @@ private struct OnDemandProgramList: View {
         ScrollViewReader { scroll in
             Group {
                 if results.isEmpty {
-                    Text("No matching tracks")
+                    Text(uiText("No matching tracks"))
                         .font(.custom("BarlowCondensed-SemiBold", size: 14))
                         .foregroundStyle(.white.opacity(0.65))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -296,9 +296,9 @@ private struct OnDemandProgramList: View {
         .buttonStyle(.plain)
         .contextMenu {
             if let url = track.appleMusicURL {
-                Link("Open in Apple Music", destination: url)
+                Link(uiText("Open in Apple Music"), destination: url)
             } else if let url = track.appleMusicSearchURL {
-                Link("Search Apple Music", destination: url)
+                Link(uiText("Search Apple Music"), destination: url)
             }
         }
         .accessibilityValue(current ? currentProgramAccessibilityValue : past ? "Earlier program" : "Upcoming program")
@@ -326,6 +326,7 @@ private struct OnDemandProgramList: View {
 }
 
 private struct OnAirScheduleSearchField: NSViewRepresentable {
+    let placeholder: String
     @Binding var text: String
     @Binding var isEditing: Bool
 
@@ -336,11 +337,8 @@ private struct OnAirScheduleSearchField: NSViewRepresentable {
         field.focusRingType = .none
         field.font = NSFont(name: "BarlowCondensed-SemiBold", size: 14) ?? .systemFont(ofSize: 14)
         field.textColor = .white
-        field.placeholderAttributedString = NSAttributedString(
-            string: "Find a track", attributes: [.foregroundColor: NSColor.white.withAlphaComponent(0.5)])
         field.usesSingleLineMode = true
         (field.cell as? NSTextFieldCell)?.allowedInputSourceLocales = [NSAllRomanInputSourcesLocaleIdentifier]
-        field.setAccessibilityLabel("Find a track")
         field.setAccessibilityIdentifier("on-demand-program-search")
         field.delegate = context.coordinator
         return field
@@ -348,6 +346,9 @@ private struct OnAirScheduleSearchField: NSViewRepresentable {
 
     func updateNSView(_ field: NSTextField, context: Context) {
         context.coordinator.field = self
+        field.placeholderAttributedString = NSAttributedString(
+            string: placeholder, attributes: [.foregroundColor: NSColor.white.withAlphaComponent(0.5)])
+        field.setAccessibilityLabel(placeholder)
         if field.stringValue != text { field.stringValue = text }
         if !isEditing, field.currentEditor() != nil {
             field.window?.makeFirstResponder(nil)

@@ -15,6 +15,10 @@ final class SystemAudioDetector: @unchecked Sendable {
     private let queue = DispatchQueue(label: "org.radiodial.self-radio", qos: .utility)
     private let notify: @Sendable (Event) -> Void
     private var enabled = false
+    private var monitoringRequested = false
+    private var accessChecks: [UUID: AsyncStream<Bool>.Continuation] = [:]
+    private var waitingForAudioProcess = false
+    private var captureConfirmed = false
     private var tap: AudioObjectID = 0
     private var aggregate: AudioObjectID = 0
     private var io: AudioDeviceIOProcID?
@@ -42,27 +46,69 @@ final class SystemAudioDetector: @unchecked Sendable {
 
     func setEnabled(_ value: Bool) {
         queue.async { [self] in
-            guard enabled != value else { return }
-            enabled = value
-            if value {
-                guard #available(macOS 14.2, *) else {
-                    notify(.status("System audio detection requires macOS 14.2 or later.")); return
-                }
-                installListeners()
-                rebuild()
-            } else { removeListeners(); tearDown(); notify(.status("Detection is off.")) }
+            monitoringRequested = value
+            updateMonitoring()
         }
     }
 
-    func retry() { queue.async { [self] in if enabled { rebuild() } } }
-
-    static func verifyAccess() async -> Bool {
-        let (events, continuation) = AsyncStream<Bool>.makeStream()
-        let detector = SystemAudioDetector { event in
-            if case .audioAccessVerified(true) = event { continuation.yield(true) }
+    private func updateMonitoring() {
+        let needed = monitoringRequested || !accessChecks.isEmpty
+        guard enabled != needed else { return }
+        enabled = needed
+        if needed {
+            guard #available(macOS 14.2, *) else {
+                notify(.status("System audio detection requires macOS 14.2 or later.")); return
+            }
+            startMonitoring()
+        } else {
+            removeListeners()
+            tearDown()
+            notify(.status("Detection is off."))
         }
-        detector.setEnabled(true)
-        defer { detector.setEnabled(false); continuation.finish() }
+    }
+
+    private func startMonitoring() {
+        #if RADIO_DIAL_ISOLATED_TEST
+        // Both builds share an identifier, but their ad hoc signing requirements differ.
+        if let identifier = Bundle.main.bundleIdentifier,
+           NSRunningApplication.runningApplications(withBundleIdentifier: identifier).contains(where: {
+               $0.processIdentifier != getpid() && $0.bundleURL?.standardizedFileURL.path == "/Applications/Radio Dial.app"
+           }) {
+            for check in accessChecks.values { check.yield(false) }
+            notify(.status("System audio detection is paused while the installed Radio Dial is running."))
+            return
+        }
+        #endif
+        installListeners()
+        rebuild()
+    }
+
+    func retry() {
+        queue.async { [self] in
+            guard enabled else { return }
+            startMonitoring()
+        }
+    }
+
+    func verifyAccess() async -> Bool {
+        let id = UUID()
+        let (events, continuation) = AsyncStream<Bool>.makeStream()
+        queue.async { [self] in
+            if receivedBuffers {
+                continuation.yield(true)
+            } else {
+                accessChecks[id] = continuation
+                if enabled, tap == 0 { startMonitoring() }
+                else { updateMonitoring() }
+            }
+        }
+        defer {
+            continuation.finish()
+            queue.async { [self] in
+                accessChecks.removeValue(forKey: id)
+                updateMonitoring()
+            }
+        }
         return await withTaskGroup(of: Bool.self) { group in
             group.addTask {
                 for await result in events { return result }
@@ -106,7 +152,11 @@ final class SystemAudioDetector: @unchecked Sendable {
             var a = address(selector)
             let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
                 guard let self, self.enabled else { return }
-                if selector == kAudioHardwarePropertyDefaultOutputDevice || self.tap == 0 { self.rebuild() }
+                if self.waitingForAudioProcess {
+                    self.rebuild()
+                } else if selector == kAudioHardwarePropertyDefaultOutputDevice, self.captureConfirmed {
+                    _ = self.rebuildIfOutputChanged()
+                }
             }
             if AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &a, queue, block) == noErr {
                 listeners.append((a, block))
@@ -119,6 +169,8 @@ final class SystemAudioDetector: @unchecked Sendable {
     }
     private func tearDown() {
         generation = UUID()
+        waitingForAudioProcess = false
+        captureConfirmed = false
         for monitor in applicationMonitors.values { monitor.detector.setEnabled(false) }
         applicationMonitors.removeAll(); audibleApplications.removeAll()
         timer?.cancel(); timer = nil
@@ -142,7 +194,11 @@ final class SystemAudioDetector: @unchecked Sendable {
             var pid = getpid(), own: AudioObjectID = 0, size = UInt32(MemoryLayout<AudioObjectID>.size)
             var a = address(kAudioHardwarePropertyTranslatePIDToProcessObject)
             let result = AudioObjectGetPropertyData(system, &a, UInt32(MemoryLayout<pid_t>.size), &pid, &size, &own)
-            guard result == noErr, own != 0 else { throw Failure("Waiting for Radio Dial’s audio process. Retry after opening a station.") }
+            guard result == noErr, own != 0 else {
+                waitingForAudioProcess = true
+                notify(.status("Waiting for Radio Dial’s audio process. Retry after opening a station."))
+                return
+            }
             let description = includedProcesses.map { CATapDescription(processes: $0, deviceUID: uid, stream: 0) }
                 ?? CATapDescription(excludingProcesses: [own], deviceUID: uid, stream: 0)
             description.name = "Radio Dial Self Radio activity"
@@ -177,7 +233,12 @@ final class SystemAudioDetector: @unchecked Sendable {
                         self.lastBuffer = ProcessInfo.processInfo.systemUptime
                         if !self.receivedBuffers {
                             self.receivedBuffers = true
+                            self.captureConfirmed = true
                             self.notify(.audioAccessVerified(true))
+                            for check in self.accessChecks.values { check.yield(true) }
+                            if self.includedProcesses == nil {
+                                if self.rebuildIfOutputChanged() { return }
+                            }
                         }
                         let previous = self.gate.active
                         let active = self.gate.consume(rms: level, at: self.lastBuffer,
@@ -197,6 +258,14 @@ final class SystemAudioDetector: @unchecked Sendable {
             tearDown(); notify(.status(error.localizedDescription))
         }
     }
+    private func rebuildIfOutputChanged() -> Bool {
+        let system = AudioObjectID(kAudioObjectSystemObject)
+        guard let current = uint(system, kAudioHardwarePropertyDefaultOutputDevice),
+              current != 0, current != output else { return false }
+        rebuild()
+        return true
+    }
+
     private func poll() {
         guard #available(macOS 14.2, *) else { return }
         var isMuted = uint(output, kAudioDevicePropertyMute, scope: kAudioDevicePropertyScopeOutput) == 1
@@ -214,12 +283,12 @@ final class SystemAudioDetector: @unchecked Sendable {
             }
             notify(.status("No system audio buffers received. Check System Audio Recording permission, then retry."))
         }
-        if includedProcesses == nil, gate.active { refreshApplicationMonitors() }
+        if monitoringRequested, includedProcesses == nil, gate.active { refreshApplicationMonitors() }
     }
 
     private func activityChanged(_ active: Bool) {
         notify(.activity(active))
-        guard includedProcesses == nil else { return }
+        guard monitoringRequested, includedProcesses == nil else { return }
         if active {
             refreshApplicationMonitors()
         } else {

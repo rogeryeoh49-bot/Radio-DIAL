@@ -29,3 +29,39 @@ enum VISelectionTone {
         }
     }
 }
+
+@MainActor
+final class VISoundEffects {
+    enum Cue: String, CaseIterable {
+        case volume = "收音机音量调节"
+        case radio = "电台点播切换"
+        case onDemand = "电台切换"
+        case playback = "电台开启关闭"
+        case interface = "电台界面开关"
+    }
+
+    private let players: [Cue: AVAudioPlayer]
+
+    init() {
+        players = Cue.allCases.reduce(into: [:]) { players, cue in
+            guard let url = Bundle.main.url(forResource: cue.rawValue, withExtension: "wav",
+                                            subdirectory: "VISounds"),
+                  let player = try? AVAudioPlayer(contentsOf: url) else { return }
+            player.prepareToPlay()
+            players[cue] = player
+        }
+    }
+
+    func play(_ cue: Cue, volume: Float) {
+        guard volume > 0, let player = players[cue] else { return }
+        if cue == .radio || cue == .onDemand { players[cue == .radio ? .onDemand : .radio]?.stop() }
+        player.currentTime = 0
+        player.volume = volume
+        let started = player.play()
+        #if DEBUG && RADIO_DIAL_ISOLATED_TEST
+        if started { NSLog("VI cue: %@", cue.rawValue) }
+        #else
+        _ = started
+        #endif
+    }
+}

@@ -15,22 +15,31 @@ struct ShortcutSettings: View {
         dial.prefs.shortcuts = bindings.isEmpty ? nil : bindings
         error = ""
     }
+    private func localizedShortcutError(_ message: String) -> String {
+        let prefix = "Already assigned to "
+        if message.hasPrefix(prefix), message.hasSuffix(".") {
+            let title = String(message.dropFirst(prefix.count).dropLast())
+            return String(format: uiText("Already assigned to %@."), uiText(title))
+        }
+        return uiText(message)
+    }
+
     var body: some View {
         Group {
             ForEach(AppShortcutAction.allCases) { action in
-                RadioDialSettingsRow(action.title) {
+                RadioDialSettingsRow(uiText(action.title)) {
                     HStack {
                         VIShortcutRecorder(shortcut: Binding(get: { action.binding(in: dial.prefs.shortcuts) }, set: { save($0, for: action) }), applicationShortcut: true)
                             .frame(width: 145, height: 27)
-                            .accessibilityLabel("Change \(action.title) shortcut")
-                        Button("Reset") { save(action.defaultKey, for: action) }
-                            .accessibilityLabel("Reset \(action.title) shortcut")
+                            .accessibilityLabel(String(format: uiText("Change %@ shortcut"), uiText(action.title)))
+                        Button(uiText("Reset")) { save(action.defaultKey, for: action) }
+                            .accessibilityLabel(String(format: uiText("Reset %@ shortcut"), uiText(action.title)))
                     }
                 }
             }
-            if !error.isEmpty { Text(error).font(.caption).foregroundStyle(.orange) }
-            RadioDialSettingsRow("Reset shortcuts", detail: "These shortcuts apply while Radio Dial is active.") {
-                Button("Reset All") { dial.prefs.shortcuts = nil; error = "" }
+            if !error.isEmpty { Text(localizedShortcutError(error)).font(.caption).foregroundStyle(.orange) }
+            RadioDialSettingsRow(uiText("Reset shortcuts"), detail: uiText("These shortcuts apply while Radio Dial is active.")) {
+                Button(uiText("Reset All")) { dial.prefs.shortcuts = nil; error = "" }
             }
         }
     }

@@ -55,6 +55,7 @@ struct GTAVehicleHUD: View {
     @ObservedObject var onDemand: GTARadioPlaybackManager
     @ObservedObject var vehicleControls: VehicleControlManager
     let position: Int
+    let wPressed: Bool
     let advance: () -> Void
     let select: (Int) -> Void
     let width: CGFloat
@@ -64,18 +65,20 @@ struct GTAVehicleHUD: View {
     @State private var didWarmDiagnostics = false
     @State private var fuel = VehicleHUDMonitor.Fuel.unavailable
     @State private var cpu: Double?
+    @State private var graphicsLoad: Double?
     @State private var memory: Double?
     @State private var outputObserver = VehicleHUDOutputObserver()
     @State private var output = VehicleHUDMonitor.Output()
     @State private var clock = ProcessInfo.processInfo.systemUptime
 
-    @State private var tripTime = ProcessInfo.processInfo.systemUptime
 
     private var scale: CGFloat { width / 390 }
     private var page: Int { ((position % 3) + 3) % 3 }
     private var caffeineActive: Bool { vehicleControls.states[.caffeine] == .on }
-    private var informationBodyHeight: CGFloat { caffeineActive ? 105 : 77 }
-    private var panelHeight: CGFloat { [64 + informationBodyHeight, 209, 173][page] * scale }
+    private var informationBodyHeight: CGFloat { caffeineActive ? 117 : 83 }
+    // Four rows add one more pair of rows and gaps compared with the two-row information panel.
+    private let soundBodyHeight: CGFloat = 151
+    private var panelHeight: CGFloat { [64 + informationBodyHeight, 249, 64 + soundBodyHeight][page] * scale }
     private let labels = ["Vehicle Information", "Vehicle Condition", "Sound System"]
     private let white = Color(rgb: 0xEEEEEE)
     private let red = Color(rgb: 0xF16B6B)
@@ -94,24 +97,27 @@ struct GTAVehicleHUD: View {
                             .frame(width: 14 * scale, height: 25 * scale)
                             .contentShape(Rectangle())
                     }
-                    .accessibilityLabel(labels[index])
+                    .accessibilityLabel(uiText(labels[index]))
                     .accessibilityAddTraits(page == index ? .isSelected : [])
                 }
                 Button(action: advance) {
-                    VStack(spacing: 0) {
-                        Image(systemName: "triangle.fill")
-                            .font(.system(size: 6 * scale, weight: .bold))
-                            .rotationEffect(.degrees(180))
-                            .viOutlined(width: scale)
-                        Text("W").font(.system(size: 13 * scale, weight: .black))
-                            .foregroundStyle(.black)
-                            .frame(width: 27 * scale, height: 20 * scale)
-                            .background { HUDKeyShape().fill(.white) }
-                            .overlay { HUDKeyShape().stroke(.black, lineWidth: 1.3 * scale) }
+                    VIKeyFeedback(keyboardPressed: wPressed) { ink in
+                        VStack(spacing: 0) {
+                            Image(systemName: "triangle.fill")
+                                .font(.system(size: 6 * scale, weight: .bold))
+                                .rotationEffect(.degrees(180))
+                                .viOutlined(width: scale)
+                            Text("W").font(.system(size: 13 * scale, weight: .black))
+                                .foregroundStyle(ink)
+                                .frame(width: 27 * scale, height: 20 * scale)
+                                .background { HUDKeyShape().fill(.white) }
+                                .overlay { HUDKeyShape().stroke(.black, lineWidth: 1.3 * scale) }
+                        }
                     }
                 }
+                .buttonStyle(VIKeyPressStyle())
                 .padding(.leading, 5 * scale)
-                .accessibilityLabel("Next vehicle HUD page")
+                .accessibilityLabel(uiText("Next vehicle HUD page"))
             }
             HUDPageLayout(position: CGFloat(position), height: panelHeight) {
                 information.accessibilityHidden(page != 0)
@@ -127,17 +133,6 @@ struct GTAVehicleHUD: View {
         .onChange(of: caffeineActive) { _, active in
             if active { select(0) }
         }
-        .task(id: page) {
-            guard page == 0 else { return }
-            while !Task.isCancelled {
-                tripTime = ProcessInfo.processInfo.systemUptime
-                do { try await Task.sleep(for: .seconds(60 - tripTime.truncatingRemainder(dividingBy: 60))) }
-                catch { return }
-            }
-        }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in
-            tripTime = ProcessInfo.processInfo.systemUptime
-        }
         .task {
             for await update in outputObserver.updates() {
                 output = update.output
@@ -145,6 +140,7 @@ struct GTAVehicleHUD: View {
                 if update.routingChanged { outputRoutingChanged() }
             }
         }
+        .onAppear { graphicsLoad = VehicleHUDMonitor.graphicsLoad() }
         .onDisappear { outputObserver.stop() }
         .task(id: page) {
             if !didWarmDiagnostics {
@@ -166,6 +162,7 @@ struct GTAVehicleHUD: View {
                 if page == 1 {
                     fuel = VehicleHUDMonitor.fuel()
                     cpu = monitor.cpu()
+                    graphicsLoad = VehicleHUDMonitor.graphicsLoad()
                     memory = monitor.memory()
                 } else if page == 2 {
                     clock = ProcessInfo.processInfo.systemUptime
@@ -181,7 +178,7 @@ struct GTAVehicleHUD: View {
                        @ViewBuilder rows: () -> some View) -> some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(subtitle.uppercased()).font(font(20)).foregroundStyle(VIRadioPanelColor.subtitle)
+                Text(subtitle).font(font(20)).foregroundStyle(VIRadioPanelColor.subtitle)
                 Text(title.uppercased()).font(font(27).weight(.bold)).foregroundStyle(.white)
             }
             .lineLimit(1)
@@ -211,28 +208,45 @@ struct GTAVehicleHUD: View {
         .frame(width: width)
     }
 
+    private let informationIconSize: CGFloat = 29
+
     private var information: some View {
-        panel("Apple", VehicleHUDMonitor.macName, icon: "apple.logo", height: informationBodyHeight) {
-            VStack(spacing: 3 * scale) {
-                row("Ownership", "REGISTERED", icon: "car.fill", iconColor: mint)
-                row("Trip Time", Self.tripTimeText(tripTime))
+        let model = VehicleHUDMonitor.macName
+        let family = ["MacBook Neo", "MacBook Air", "MacBook Pro", "MacBook"].first {
+            model == $0 || model.hasPrefix($0 + " ")
+        }
+        let title = family.map { uiText($0) + model.dropFirst($0.count) } ?? model
+        return panel(uiText("iFruit"), title, icon: "apple.logo", height: informationBodyHeight) {
+            VStack(spacing: 9 * scale) {
+                row("Ownership", "REGISTERED", icon: "car.fill", iconColor: mint,
+                    iconColumnWidth: informationIconSize)
+                row(GTARadioStation.usesChinese ? "追踪器" : "Tracker",
+                    GTARadioStation.usesChinese ? "高级" : "ADVANCED",
+                    trackerIcon: Self.trackerIcon)
+                    .overlay(alignment: .top) { informationDivider }
                 if caffeineActive {
                     row("Caffeine", "ACTIVE", color: mint, icon: "cup.and.saucer.fill", iconColor: mint)
+                        .overlay(alignment: .top) { informationDivider }
                         .transition(.opacity)
                 }
             }
         }
     }
 
-    private static func tripTimeText(_ uptime: TimeInterval) -> String {
-        let minutes = Int(uptime / 60)
-        if minutes >= 1440 { return "\(minutes / 1440)d \(minutes / 60 % 24)h \(minutes % 60)min" }
-        if minutes >= 60 { return "\(minutes / 60)h \(minutes % 60)min" }
-        return "\(minutes)min"
+    private var informationDivider: some View {
+        Rectangle()
+            .fill(.white.opacity(0.22))
+            .frame(height: scale)
+            .offset(y: -5 * scale)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
+    private static let trackerIcon = Bundle.main.url(forResource: "Tracker", withExtension: "svg")
+        .flatMap(NSImage.init(contentsOf:))
+
     private var diagnostics: some View {
-        panel("Diagnostics", "Vehicle Condition", icon: "gauge.with.dots.needle.50percent", height: 145) {
+        panel(uiText("Diagnostics").uppercased(), uiText("Vehicle Condition"), icon: "gauge.with.dots.needle.50percent", height: 185) {
             VStack(spacing: 7 * scale) {
                 switch fuel {
                 case .battery(let value, let isCharging):
@@ -240,20 +254,24 @@ struct GTAVehicleHUD: View {
                 case .acPower: meter("Fuel Level", 100, color: white, override: "AC POWER")
                 case .unavailable: meter("Fuel Level", nil, color: white)
                 }
-                meter("Engine Load", cpu, color: loadColor(cpu))
+                processorMeter("Engine Load", cpu)
+                processorMeter("Graphics Load", graphicsLoad)
                 meter("ECU Memory", memory, color: loadColor(memory))
             }
         }
     }
 
     private var sound: some View {
-        panel("Infotainment", "Sound System", icon: "hifispeaker.fill", height: 109) {
-            VStack(spacing: 1 * scale) {
+        panel(uiText("Infotainment").uppercased(), uiText("Sound System"), icon: "hifispeaker.fill", height: soundBodyHeight) {
+            VStack(spacing: 9 * scale) {
                 row("Output", output.name ?? "N/A")
                 row("Volume", percentage(output.muted == true ? 0 : output.volume))
+                    .overlay(alignment: .top) { informationDivider }
                 row("Sample Rate", output.rate.map { $0.formatted(.number.locale(Locale(identifier: "en_US")).precision(.fractionLength(0))) + " Hz" } ?? "N/A")
+                    .overlay(alignment: .top) { informationDivider }
                 let status = radioStatus
                 row("Radio Status", status.rawValue, color: status.color, icon: status.symbol, iconColor: status.color)
+                    .overlay(alignment: .top) { informationDivider }
                     .animation(animation, value: status)
             }
         }
@@ -288,23 +306,47 @@ struct GTAVehicleHUD: View {
         return value < 60 ? Color(rgb: 0x8CE3A3) : value < 85 ? Color(rgb: 0xF3D36B) : red
     }
 
+    private func processorMeter(_ label: String, _ load: Double?) -> some View {
+        let value = load.flatMap { $0.isFinite && (0...100).contains($0) ? $0 : nil }
+        return meter(label, value, color: Color(rgb: Self.processorLoadColor(value)), duration: 0.25)
+    }
+
+    private static func processorLoadColor(_ value: Double?) -> UInt32 {
+        guard let value, value.isFinite, (0...100).contains(value) else { return 0xFFFFFF }
+        if value < 60 { return 0x91E4AA }
+        if value < 80 { return 0xF6D66D }
+        return 0xF16B6B
+    }
+
     private func row(_ label: String, _ value: String, color: Color = .white,
-                     icon: String? = nil, iconColor: Color = .white) -> some View {
+                     icon: String? = nil, iconColor: Color = .white, trackerIcon: NSImage? = nil,
+                     iconColumnWidth: CGFloat? = nil) -> some View {
         HStack(spacing: 5 * scale) {
-            Text(label.uppercased()).viOutlined(width: scale).fixedSize()
+            Text(uiText(label).uppercased()).viOutlined(width: scale).fixedSize()
             Spacer(minLength: 8 * scale)
-            Text(value.uppercased()).monospacedDigit().lineLimit(1).truncationMode(.tail)
+            Text(uiText(value.uppercased())).monospacedDigit().lineLimit(1).truncationMode(.tail)
                 .viOutlined(width: scale, foreground: color)
-            if let icon {
+            if let trackerIcon {
+                Image(nsImage: trackerIcon).resizable().scaledToFit()
+                    .frame(width: 21 * scale, height: 21 * scale)
+                    .frame(width: 27 * scale, height: 27 * scale)
+                    .background(.white.opacity(0.12), in: .circle)
+                    .frame(width: informationIconSize * scale, height: informationIconSize * scale)
+                    .accessibilityHidden(true)
+            } else if let icon {
                 Image(systemName: icon).font(.system(size: 15 * scale, weight: .bold))
-                    .viOutlined(width: scale, foreground: iconColor).accessibilityHidden(true)
+                    .viOutlined(width: scale, foreground: iconColor)
+                    .frame(width: iconColumnWidth.map { $0 * scale })
+                    .accessibilityHidden(true)
             }
         }
         .font(font(21).weight(.bold))
     }
 
-    private func meter(_ label: String, _ value: Double?, color: Color, override: String? = nil) -> some View {
-        VStack(spacing: 2 * scale) {
+    private func meter(_ label: String, _ value: Double?, color: Color, override: String? = nil,
+                       duration: Double = 0.30) -> some View {
+        let animation: Animation? = reduceMotion ? nil : .easeInOut(duration: duration)
+        return VStack(spacing: 2 * scale) {
             row(label, override ?? percentage(value), color: color)
             GeometryReader { geo in
                 Rectangle().fill(Color(rgb: 0x56544E))

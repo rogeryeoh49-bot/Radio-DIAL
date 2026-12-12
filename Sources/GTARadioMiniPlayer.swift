@@ -14,7 +14,7 @@ final class GTARadioMiniPlayer: NSPanel, NSWindowDelegate {
     private static let minimum = NSSize(width: 356, height: 200.25)
 
     static var preferredVideoSize: NSSize {
-        let saved = UserDefaults.standard.string(forKey: frameKey).map(NSRectFromString)
+        let saved = AppData.string(forKey: frameKey).map(NSRectFromString)
         let width = max(minimum.width, saved?.width ?? minimum.width)
         return NSSize(width: width, height: ceil(width / aspect))
     }
@@ -128,7 +128,7 @@ final class GTARadioMiniPlayer: NSPanel, NSWindowDelegate {
     func present(on preferredScreen: NSScreen?, compact: Bool) {
         if edgeErrorDismissal != nil { dismiss() }
         if !positionRestored {
-            if let saved = UserDefaults.standard.string(forKey: Self.frameKey) {
+            if let saved = AppData.string(forKey: Self.frameKey) {
                 setFrame(NSRectFromString(saved), display: false)
             } else if let area = (preferredScreen ?? NSScreen.main)?.visibleFrame {
                 setFrameOrigin(NSPoint(x: area.maxX - frame.width - 16, y: area.maxY - frame.height - 36))
@@ -216,7 +216,7 @@ final class GTARadioMiniPlayer: NSPanel, NSWindowDelegate {
 
     private func saveFrame(at target: NSRect? = nil) {
         guard isVisible, expandedFrame == nil else { return }
-        UserDefaults.standard.set(NSStringFromRect(target ?? frame), forKey: Self.frameKey)
+        AppData.set(NSStringFromRect(target ?? frame), forKey: Self.frameKey)
     }
 
     private func nearestEdge(in area: NSRect) -> Edge {

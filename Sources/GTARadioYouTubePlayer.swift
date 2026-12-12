@@ -20,6 +20,59 @@ final class GTARadioYouTubePlayer: NSObject, ObservableObject, GTARadioPlaybackA
     @Published private(set) var tracks: GTARadioTrackList?
     private var trackLists: [String: GTARadioTrackList] = [:]
     private var recentPositions: [String: (position: Double, leftAt: ContinuousClock.Instant)] = [:]
+    private struct DailyProgress: Codable {
+        let videoID: String
+        let day: Date
+        var position: Double?
+    }
+
+    private static let progressKey = "onDemandDailyProgress"
+    private lazy var dailyProgress: [String: DailyProgress] = {
+        guard let data = AppData.data(forKey: Self.progressKey) else { return [:] }
+        return (try? JSONDecoder().decode([String: DailyProgress].self, from: data)) ?? [:]
+    }()
+    private var progressStationID: String?
+
+    private func storeDailyProgress() {
+        if let data = try? JSONEncoder().encode(dailyProgress) {
+            AppData.set(data, forKey: Self.progressKey)
+        }
+    }
+
+    private func dailySession(for stationID: String, videoID: String) -> DailyProgress? {
+        guard let progress = dailyProgress[stationID], progress.videoID == videoID,
+              Calendar.current.isDateInToday(progress.day) else { return nil }
+        return progress
+    }
+
+    func prepareDailyProgress(for stationID: String, enable: Bool) {
+        progressStationID = stationID
+        enablesDailyProgress = enable
+    }
+
+    func enableDailyProgressForCurrentVideo() -> Double? {
+        guard let stationID = progressStationID, let id = view?.videoID else { return nil }
+        enableDailyProgress(for: stationID, videoID: id)
+        return dailySession(for: stationID, videoID: id)?.position
+    }
+
+    private var enablesDailyProgress = false
+
+    private func enableDailyProgress(for stationID: String, videoID: String) {
+        guard dailySession(for: stationID, videoID: videoID) == nil else { return }
+        dailyProgress[stationID] = DailyProgress(videoID: videoID, day: Date(), position: nil)
+        storeDailyProgress()
+    }
+
+    private func saveDailyPosition(_ position: Double?) {
+        guard let stationID = progressStationID, let id = view?.videoID,
+              var progress = dailySession(for: stationID, videoID: id),
+              let position, position.isFinite, position >= 0, progress.position != position else { return }
+        progress.position = position
+        dailyProgress[stationID] = progress
+        storeDailyProgress()
+    }
+
     private var preparedView: GTARadioYouTubeWebView?
     private var preparation: Task<Void, Never>?
     private lazy var dataStore = WKWebsiteDataStore.nonPersistent()
@@ -195,7 +248,19 @@ final class GTARadioYouTubePlayer: NSObject, ObservableObject, GTARadioPlaybackA
         tracks = trackList(named: source.trackList)
         let now = ContinuousClock.now
         recentPositions = recentPositions.filter { $0.value.leftAt.duration(to: now) < .seconds(240) }
-        let resumePosition = (position ?? recentPositions[id]?.position).map { String($0) } ?? "null"
+        let stationID = progressStationID
+        if let stationID {
+            if let progress = dailyProgress[stationID], progress.videoID != id {
+                dailyProgress.removeValue(forKey: stationID)
+                storeDailyProgress()
+            }
+            if enablesDailyProgress { enableDailyProgress(for: stationID, videoID: id) }
+        }
+        let saved = stationID.flatMap { dailySession(for: $0, videoID: id)?.position }
+        let usesDailyProgress = stationID.flatMap { dailyProgress[$0] } != nil
+        let requestedPosition = enablesDailyProgress ? saved ?? position : position ?? saved
+        let resumePosition = (requestedPosition ?? (usesDailyProgress ? nil : recentPositions[id]?.position))
+            .map { String($0) } ?? "null"
 
         let web = preparedView ?? makeWebView()
         preparedView = nil
@@ -249,6 +314,7 @@ final class GTARadioYouTubePlayer: NSObject, ObservableObject, GTARadioPlaybackA
     func send(_ command: Command, position: Double? = nil) {
         switch command {
         case .pause:
+            saveDailyPosition(timeline?.position)
             userPaused = true
             edgeStatus = .paused
             isBuffering = false
@@ -270,6 +336,9 @@ final class GTARadioYouTubePlayer: NSObject, ObservableObject, GTARadioPlaybackA
     }
 
     func stop() {
+        saveDailyPosition(timeline?.position)
+        progressStationID = nil
+        enablesDailyProgress = false
         if let id = view?.videoID, let timeline {
             recentPositions[id] = (timeline.position, .now)
         }
@@ -358,6 +427,10 @@ final class GTARadioYouTubePlayer: NSObject, ObservableObject, GTARadioPlaybackA
             finishStart(.success(()))
         case "paused", "resumed":
             if body["temporary"] as? Bool != true {
+                if event == "paused", let time = body["time"] as? Double, time.isFinite, time >= 0 {
+                    if let timeline { self.timeline = Timeline(position: min(time, timeline.duration), duration: timeline.duration) }
+                    saveDailyPosition(time)
+                }
                 userPaused = event == "paused"
                 edgeStatus = userPaused ? .paused : .playing
                 miniPlayer?.playing = canPauseFromMiniPlayer

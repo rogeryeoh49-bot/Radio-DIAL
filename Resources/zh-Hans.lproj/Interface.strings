@@ -1,0 +1,876 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>A tribute to iPod</key>
+	<string>致敬 iPod</string>
+	<key>Alarms…</key>
+	<string>闹钟…</string>
+	<key>Album artwork</key>
+	<string>专辑封面</string>
+	<key>Album tag</key>
+	<string>专辑标签</string>
+	<key>All Countries</key>
+	<string>所有国家和地区</string>
+	<key>All Genres</key>
+	<string>所有流派</string>
+	<key>All Qualities</key>
+	<string>所有音质</string>
+	<key>Allow access when macOS asks as you use Self Radio.</key>
+	<string>使用 自电台 时，请在 macOS 弹出提示后允许访问。</string>
+	<key>Alphabetical</key>
+	<string>按名称排序</string>
+	<key>An independent internet radio and podcast player for macOS.</key>
+	<string>为 macOS 打造的独立网络电台和播客播放器。</string>
+	<key>App</key>
+	<string>应用</string>
+	<key>Appearance</key>
+	<string>外观</string>
+	<key>Recommended</key>
+	<string>推荐</string>
+	<key>Light</key>
+	<string>浅色</string>
+	<key>Dark</key>
+	<string>深色</string>
+	<key>Application ID</key>
+	<string>应用 ID</string>
+	<key>Application Shortcuts</key>
+	<string>应用快捷键</string>
+	<key>Applies to new stream connections. Directory and podcast search use macOS network settings.</key>
+	<string>适用于新建的流媒体连接。电台目录和播客搜索使用 macOS 网络设置。</string>
+	<key>Artist and song title</key>
+	<string>艺人和歌名</string>
+	<key>Artist tag</key>
+	<string>艺人标签</string>
+	<key>Audio</key>
+	<string>音频</string>
+	<key>Authorize Last.fm</key>
+	<string>授权 Last.fm</string>
+	<key>Automatically download and install updates</key>
+	<string>自动下载并安装更新</string>
+	<key>Automatically switch to Self Radio</key>
+	<string>自动切换到 自电台</string>
+	<key>Back</key>
+	<string>返回</string>
+	<key>Background</key>
+	<string>背景</string>
+	<key>Balance</key>
+	<string>左右声道平衡</string>
+	<key>Behavior and Playback</key>
+	<string>操作与播放</string>
+	<key>Bitrate</key>
+	<string>码率</string>
+	<key>By</key>
+	<string>作者</string>
+	<key>Cancel Active Timer</key>
+	<string>取消当前定时</string>
+	<key>Cancel Edit</key>
+	<string>取消编辑</string>
+	<key>Caps Lock retains its macOS keyboard behavior.</key>
+	<string>Caps Lock 保留 macOS 的原有功能。</string>
+	<key>Center</key>
+	<string>居中</string>
+	<key>Choose Folder…</key>
+	<string>选择文件夹…</string>
+	<key>Choose a station or episode first.</key>
+	<string>请先选择电台或节目。</string>
+	<key>Choose radio market: </key>
+	<string>选择电台地区 </string>
+	<key>Clear History</key>
+	<string>清除历史</string>
+	<key>Clear History…</key>
+	<string>清除历史…</string>
+	<key>Clear track search</key>
+	<string>清除歌曲搜索</string>
+	<key>Close</key>
+	<string>关闭</string>
+	<key>Complete Authorization</key>
+	<string>完成授权</string>
+	<key>Copy Lyrics</key>
+	<string>复制歌词</string>
+	<key>Copy URL</key>
+	<string>复制链接</string>
+	<key>Country</key>
+	<string>国家和地区</string>
+	<key>Cover Flow, A tribute to iPod</key>
+	<string>Cover Flow，致敬 iPod</string>
+	<key>DYNAMIC SPEAKER</key>
+	<string>动圈扬声器</string>
+	<key>Default music app</key>
+	<string>默认音乐应用</string>
+	<key>Default station country</key>
+	<string>默认电台地区</string>
+	<key>Delete scheduled task</key>
+	<string>删除定时任务</string>
+	<key>Delete</key>
+	<string>删除</string>
+	<key>Diagnostics</key>
+	<string>诊断</string>
+	<key>Disconnect Last.fm</key>
+	<string>断开 Last.fm</string>
+	<key>Download Episode</key>
+	<string>下载节目</string>
+	<key>Downloaded Podcasts</key>
+	<string>已下载的播客</string>
+	<key>EQ Presets</key>
+	<string>均衡器预设</string>
+	<key>Edit</key>
+	<string>编辑</string>
+	<key>Enable global shortcut</key>
+	<string>启用全局快捷键</string>
+	<key>End tutorial</key>
+	<string>结束教程</string>
+	<key>Equalizer Presets</key>
+	<string>均衡器预设</string>
+	<key>Exit Practice</key>
+	<string>退出练习</string>
+	<key>Expand Mini Player</key>
+	<string>展开迷你播放器</string>
+	<key>Export M3U…</key>
+	<string>导出 M3U…</string>
+	<key>Export PLS…</key>
+	<string>导出 PLS…</string>
+	<key>FM frequency</key>
+	<string>FM 频率</string>
+	<key>FR–01  /  INTERNET RADIO</key>
+	<string>FR–01  /  网络电台</string>
+	<key>Favorite Podcast</key>
+	<string>收藏播客</string>
+	<key>Favorite Type</key>
+	<string>收藏类型</string>
+	<key>Favorite station</key>
+	<string>已收藏的电台</string>
+	<key>Filename prefix</key>
+	<string>文件名前缀</string>
+	<key>Find Lyrics</key>
+	<string>查找歌词</string>
+	<key>Find a track</key>
+	<string>搜索歌曲</string>
+	<key>Format</key>
+	<string>格式</string>
+	<key>Genre</key>
+	<string>流派</string>
+	<key>Getting Started</key>
+	<string>快速入门</string>
+	<key>HTTP proxy</key>
+	<string>HTTP 代理</string>
+	<key>Help</key>
+	<string>帮助</string>
+	<key>Highest Bitrate</key>
+	<string>按最高码率排序</string>
+	<key>Identify music automatically</key>
+	<string>自动识别歌曲</string>
+	<key>Import / Export</key>
+	<string>导入／导出</string>
+	<key>Import M3U / PLS…</key>
+	<string>导入 M3U／PLS…</string>
+	<key>Import radio streams into Favorites, or export your radio favorites as a playlist.</key>
+	<string>将电台导入收藏，或将收藏的电台导出为播放列表。</string>
+	<key>LIVE RADIO</key>
+	<string>电台直播</string>
+	<key>LIVE RADIO  /  PODCASTS</key>
+	<string>电台直播  /  播客</string>
+	<key>Live background preview</key>
+	<string>动态背景预览</string>
+	<key>Load preset</key>
+	<string>载入预设</string>
+	<key>Loading station</key>
+	<string>正在加载电台</string>
+	<key>Local Media</key>
+	<string>本地媒体</string>
+	<key>More Options</key>
+	<string>更多选项</string>
+	<key>Most Played</key>
+	<string>按播放量排序</string>
+	<key>Most Voted</key>
+	<string>按票数排序</string>
+	<key>Move Down</key>
+	<string>下移</string>
+	<key>Move Up</key>
+	<string>上移</string>
+	<key>Music Recognition</key>
+	<string>歌曲识别</string>
+	<key>Music apps and detection</key>
+	<string>音乐应用与检测</string>
+	<key>Mute / Unmute</key>
+	<string>静音／取消静音</string>
+	<key>Name (optional)</key>
+	<string>名称（选填）</string>
+	<key>Name</key>
+	<string>名称</string>
+	<key>New preset name</key>
+	<string>新预设名称</string>
+	<key>Next cover</key>
+	<string>下一张封面</string>
+	<key>Next station</key>
+	<string>下一个电台</string>
+	<key>Next vehicle HUD page</key>
+	<string>下一页载具信息</string>
+	<key>No matching tracks</key>
+	<string>未找到匹配的歌曲</string>
+	<key>No on-air schedule available</key>
+	<string>暂无节目表</string>
+	<key>No radio stations</key>
+	<string>没有电台</string>
+	<key>No scheduled tasks.</key>
+	<string>暂无定时任务。</string>
+	<key>Now featuring US AM &amp; FM stations</key>
+	<string>现已收录美国 AM 和 FM 电台</string>
+	<key>OFF</key>
+	<string>关闭</string>
+	<key>ON-AIR SCHEDULE</key>
+	<string>节目表</string>
+	<key>Open Equalizer Presets</key>
+	<string>打开均衡器预设</string>
+	<key>Open Folder</key>
+	<string>打开文件夹</string>
+	<key>Open Getting Started</key>
+	<string>打开快速入门</string>
+	<key>Open Stream Monitor</key>
+	<string>打开流媒体监视器</string>
+	<key>Open Stream…</key>
+	<string>打开网络串流…</string>
+	<key>open VI Radio</key>
+	<string>打开VI电台</string>
+	<key>Open VI Radio</key>
+	<string>打开 VI Radio</string>
+	<key>Open VI radio</key>
+	<string>打开 VI 电台</string>
+	<key>Open Website</key>
+	<string>打开网站</string>
+	<key>Open at login</key>
+	<string>登录时打开</string>
+	<key>Open in Apple Music</key>
+	<string>在 Apple Music 中打开</string>
+	<key>Open on YouTube</key>
+	<string>在 YouTube 中打开</string>
+	<key>Open the selector</key>
+	<string>打开选择界面</string>
+	<key>Open this song in Apple Music</key>
+	<string>在 Apple Music 中打开这首歌</string>
+	<key>Open…</key>
+	<string>打开…</string>
+	<key>Optional permissions for Self Radio</key>
+	<string>自电台 的可选权限</string>
+	<key>PLAYBACK TIMELINE</key>
+	<string>播放进度</string>
+	<key>Paused</key>
+	<string>已暂停</string>
+	<key>Play Stream</key>
+	<string>播放网络串流</string>
+	<key>Play immediately</key>
+	<string>立即播放</string>
+	<key>Playback position</key>
+	<string>播放位置</string>
+	<key>Playback timeline</key>
+	<string>播放进度</string>
+	<key>Playlists…</key>
+	<string>播放列表…</string>
+	<key>Podcast store country code</key>
+	<string>播客商店地区代码</string>
+	<key>Podcast store</key>
+	<string>播客商店</string>
+	<key>Podcasts</key>
+	<string>播客</string>
+	<key>Previous cover</key>
+	<string>上一张封面</string>
+	<key>Previous station</key>
+	<string>上一个电台</string>
+	<key>Privacy Settings</key>
+	<string>隐私设置</string>
+	<key>Radio Dial needs to be running when a task is due.</key>
+	<string>到达设定时间时，Radio Dial 须保持运行。</string>
+	<key>Radio and Podcasts</key>
+	<string>电台和播客</string>
+	<key>Radio</key>
+	<string>电台</string>
+	<key>Read song information</key>
+	<string>读取歌曲信息</string>
+	<key>Recently played</key>
+	<string>最近播放</string>
+	<key>Recordings</key>
+	<string>录音</string>
+	<key>Refresh</key>
+	<string>刷新</string>
+	<key>Remaining time</key>
+	<string>剩余时间</string>
+	<key>Remove from History</key>
+	<string>从历史中移除</string>
+	<key>Repeat</key>
+	<string>重复</string>
+	<key>Reset All</key>
+	<string>全部重置</string>
+	<key>Reset background</key>
+	<string>重置背景</string>
+	<key>Reset next station key</key>
+	<string>重置下一台按键</string>
+	<key>Reset opening shortcut</key>
+	<string>重置打开快捷键</string>
+	<key>Reset previous station key</key>
+	<string>重置上一台按键</string>
+	<key>Reset shortcuts</key>
+	<string>重置快捷键</string>
+	<key>Reset</key>
+	<string>重置</string>
+	<key>Resume last source on launch</key>
+	<string>启动时继续播放上次的音源</string>
+	<key>Retry detection</key>
+	<string>重新检测</string>
+	<key>Retry</key>
+	<string>重试</string>
+	<key>Reveal in Finder</key>
+	<string>在访达中显示</string>
+	<key>Rich Presence requires the Discord desktop app and your application ID.</key>
+	<string>Rich Presence 需要 Discord 桌面应用和你的应用 ID。</string>
+	<key>STEREO  ·  44.1 kHz</key>
+	<string>立体声  ·  44.1 kHz</string>
+	<key>Save Current EQ</key>
+	<string>保存当前均衡器</string>
+	<key>Scheduled Recordings…</key>
+	<string>定时录音…</string>
+	<key>Search by title, or identify the song playing on the current station.</key>
+	<string>按歌名搜索，或识别当前电台正在播放的歌曲。</string>
+	<key>Search podcasts…</key>
+	<string>搜索播客…</string>
+	<key>Search stations…</key>
+	<string>搜索电台…</string>
+	<key>Search</key>
+	<string>搜索</string>
+	<key>Select a station</key>
+	<string>选择电台</string>
+	<key>Send a short sample of the playing stream for song identification.</key>
+	<string>发送一小段正在播放的音频以识别歌曲。</string>
+	<key>Settings categories</key>
+	<string>设置分类</string>
+	<key>Settings</key>
+	<string>设置</string>
+	<key>Settings…</key>
+	<string>设置…</string>
+	<key>Shared secret</key>
+	<string>共享密钥</string>
+	<key>Shortcut hints</key>
+	<string>按键提示</string>
+	<key>Shortcut unavailable. Choose another combination.</key>
+	<string>此快捷键不可用，请换一个组合。</string>
+	<key>Shortcut</key>
+	<string>快捷键</string>
+	<key>Show player in the menu bar</key>
+	<string>在菜单栏显示播放器</string>
+	<key>Show progress in Now Playing</key>
+	<string>在「正在播放」中显示进度</string>
+	<key>Show the current station</key>
+	<string>显示当前电台</string>
+	<key>Skip practice</key>
+	<string>跳过练习</string>
+	<key>Skip</key>
+	<string>跳过</string>
+	<key>Sleep Timer…</key>
+	<string>睡眠定时器…</string>
+	<key>Song and Lyrics</key>
+	<string>歌曲与歌词</string>
+	<key>Sort Stations</key>
+	<string>电台排序</string>
+	<key>Split into files when the song title changes</key>
+	<string>切歌时另存为新文件</string>
+	<key>Start Recording</key>
+	<string>开始录音</string>
+	<key>Start Timer</key>
+	<string>开始计时</string>
+	<key>Start Tour</key>
+	<string>开始导览</string>
+	<key>Starts</key>
+	<string>开始时间</string>
+	<key>Startup</key>
+	<string>启动</string>
+	<key>Station Navigation</key>
+	<string>切换电台</string>
+	<key>Station library</key>
+	<string>电台库</string>
+	<key>Station switching</key>
+	<string>切台方式</string>
+	<key>Station tuning scale</key>
+	<string>电台调谐刻度</string>
+	<key>Station</key>
+	<string>电台</string>
+	<key>Stop playback after a set time.</key>
+	<string>在指定时间后停止播放。</string>
+	<key>Stream Connection</key>
+	<string>串流连接</string>
+	<key>Stream Monitor</key>
+	<string>串流监视器</string>
+	<key>Stream URL</key>
+	<string>串流链接</string>
+	<key>Stream buffer</key>
+	<string>串流缓冲</string>
+	<key>Switch AM / FM</key>
+	<string>切换 AM／FM</string>
+	<key>TURN OFF</key>
+	<string>关闭</string>
+	<key>Take a quick tour of the app in four steps.</key>
+	<string>用四个步骤熟悉 Radio Dial。</string>
+	<key>Test Stream</key>
+	<string>测试串流</string>
+	<key>Toggle with the shortcut</key>
+	<string>按快捷键打开或关闭</string>
+	<key>Total duration</key>
+	<string>总时长</string>
+	<key>Turn EQ Off</key>
+	<string>关闭均衡器</string>
+	<key>Turn on EQ, then drag the Low, Mid, or High knob to adjust the sound. Double-click a knob to reset it.</key>
+	<string>打开均衡器后，拖动低频、中频或高频旋钮调节音色。双击旋钮即可重置。</string>
+	<key>Usage Statistics</key>
+	<string>使用统计</string>
+	<key>Video Mini Player</key>
+	<string>视频迷你播放器</string>
+	<key>Visualization</key>
+	<string>音频可视化</string>
+	<key>Volume</key>
+	<string>音量</string>
+	<key>Vote on Radio Browser</key>
+	<string>在 Radio Browser 上投票</string>
+	<key>Vote</key>
+	<string>投票</string>
+	<key>Wait for confirmation</key>
+	<string>确认后播放</string>
+	<key>Welcome to Radio Dial</key>
+	<string>欢迎使用 Radio Dial</string>
+	<key>While holding the shortcut</key>
+	<string>按住快捷键时显示</string>
+	<key>General</key>
+	<string>通用</string>
+	<key>Player</key>
+	<string>播放器</string>
+	<key>Network</key>
+	<string>网络</string>
+	<key>Integrations</key>
+	<string>平台连接</string>
+	<key>Privacy</key>
+	<string>隐私</string>
+	<key>Shortcuts</key>
+	<string>快捷键</string>
+	<key>VEHICLE</key>
+	<string>载具</string>
+	<key>RADIO</key>
+	<string>电台</string>
+	<key>ON DEMAND</key>
+	<string>点播</string>
+	<key>File</key>
+	<string>文件</string>
+	<key>Playback</key>
+	<string>播放</string>
+	<key>View</key>
+	<string>显示</string>
+	<key>Window</key>
+	<string>窗口</string>
+	<key>Check for Updates…</key>
+	<string>检查更新…</string>
+	<key>Hide Radio Dial</key>
+	<string>隐藏 Radio Dial</string>
+	<key>Quit Radio Dial</key>
+	<string>退出 Radio Dial</string>
+	<key>About Radio Dial</key>
+	<string>关于 Radio Dial</string>
+	<key>Import Playlist…</key>
+	<string>导入播放列表…</string>
+	<key>Play / Pause</key>
+	<string>播放／暂停</string>
+	<key>Play</key>
+	<string>播放</string>
+	<key>Pause</key>
+	<string>暂停</string>
+	<key>Stop</key>
+	<string>停止</string>
+	<key>Start / Stop Recording</key>
+	<string>开始／停止录音</string>
+	<key>Volume Up</key>
+	<string>调高音量</string>
+	<key>Volume Down</key>
+	<string>调低音量</string>
+	<key>Cut</key>
+	<string>剪切</string>
+	<key>Copy</key>
+	<string>复制</string>
+	<key>Paste</key>
+	<string>粘贴</string>
+	<key>Select All</key>
+	<string>全选</string>
+	<key>Enter Full Screen</key>
+	<string>进入全屏</string>
+	<key>Show GTA Radio Selector — </key>
+	<string>打开 VI Radio — </string>
+	<key>Minimize</key>
+	<string>最小化</string>
+	<key>Zoom</key>
+	<string>缩放</string>
+	<key>Bring All to Front</key>
+	<string>全部置于前面</string>
+	<key>Getting Started…</key>
+	<string>快速入门…</string>
+	<key>Show Radio Dial</key>
+	<string>显示 Radio Dial</string>
+	<key>Radio Dial Settings</key>
+	<string>Radio Dial 设置</string>
+	<key>Ownership</key>
+	<string>驾驶权限</string>
+	<key>REGISTERED</key>
+	<string>已登记</string>
+	<key>Trip Time</key>
+	<string>行程时间</string>
+	<key>Caffeine</key>
+	<string>保持唤醒</string>
+	<key>ACTIVE</key>
+	<string>已启用</string>
+	<key>Not Playing</key>
+	<string>未播放</string>
+	<key>NOT PLAYING</key>
+	<string>未播放</string>
+	<key>WORKING…</key>
+	<string>处理中…</string>
+	<key>Tune in</key>
+	<string>选择电台</string>
+	<key>Loading…</key>
+	<string>正在加载…</string>
+	<key>Load More</key>
+	<string>加载更多</string>
+	<key>Show Episodes</key>
+	<string>显示节目</string>
+	<key>Remove Favorite</key>
+	<string>取消收藏</string>
+	<key>Add Favorite</key>
+	<string>添加收藏</string>
+	<key>Flash FM</key>
+	<string>闪电FM</string>
+	<key>Language</key>
+	<string>语言</string>
+	<key>System Language</key>
+	<string>跟随系统</string>
+	<key>Reopen Radio Dial to apply.</key>
+	<string>重新打开 Radio Dial 后生效。</string>
+	<key>Status</key>
+	<string>状态</string>
+	<key>Codec</key>
+	<string>编码</string>
+	<key>Advertised bitrate</key>
+	<string>标称码率</string>
+	<key>Time to first audio</key>
+	<string>首段声音延迟</string>
+	<key>Buffer profile</key>
+	<string>缓冲模式</string>
+	<key>Unknown</key>
+	<string>未知</string>
+	<key>Station Info</key>
+	<string>电台信息</string>
+	<key>Remove favorite</key>
+	<string>取消收藏</string>
+	<key>Add favorite</key>
+	<string>添加收藏</string>
+	<key>Choose a station to start listening.</key>
+	<string>选择一个电台开始收听。</string>
+	<key>Muted</key>
+	<string>已静音</string>
+	<key>MUTED</key>
+	<string>静音</string>
+	<key>%@ Playing</key>
+	<string>%@正在播放</string>
+	<key>Unmuted</key>
+	<string>已取消静音</string>
+	<key>Shazaming…</key>
+	<string>正在用 Shazam 识别…</string>
+	<key>Saving recording…</key>
+	<string>正在保存录音…</string>
+	<key>Play a radio station before recording.</key>
+	<string>请先播放电台，再开始录音。</string>
+	<key>Pausing external audio…</key>
+	<string>正在暂停外部音频…</string>
+	<key>This stream has no directory entry.</key>
+	<string>电台目录里没有这条串流。</string>
+	<key>Open Settings</key>
+	<string>打开设置</string>
+	<key>System Audio Recording</key>
+	<string>系统音频录制</string>
+	<key>Automation</key>
+	<string>自动化</string>
+	<key>Detect audio from other apps.</key>
+	<string>检测其他应用的音频。</string>
+	<key>Vehicle Condition</key>
+	<string>载具状态</string>
+	<key>Fuel Level</key>
+	<string>燃油量</string>
+	<key>Engine Load</key>
+	<string>引擎负载</string>
+	<key>Graphics Load</key>
+	<string>图形负载</string>
+	<key>ECU Memory</key>
+	<string>ECU 内存</string>
+	<key>AC POWER</key>
+	<string>已接电源</string>
+	<key>Infotainment</key>
+	<string>车载娱乐</string>
+	<key>Sound System</key>
+	<string>音响系统</string>
+	<key>Output</key>
+	<string>输出设备</string>
+	<key>Sample Rate</key>
+	<string>采样率</string>
+	<key>Radio Status</key>
+	<string>电台状态</string>
+	<key>TUNING</key>
+	<string>正在调台</string>
+	<key>BUFFERING</key>
+	<string>正在缓冲</string>
+	<key>PAUSED</key>
+	<string>已暂停</string>
+	<key>PLAYING</key>
+	<string>正在播放</string>
+	<key>NO SIGNAL</key>
+	<string>无信号</string>
+	<key>N/A</key>
+	<string>不可用</string>
+	<key>Daily</key>
+	<string>每天</string>
+	<key>Once</key>
+	<string>仅一次</string>
+	<key>Weekly</key>
+	<string>每周</string>
+	<key>Share Usage Statistics</key>
+	<string>共享使用统计</string>
+	<key>Share usage statistics</key>
+	<string>共享使用统计</string>
+	<key>OFFLINE</key>
+	<string>离线</string>
+	<key>VI hint: CATEGORY</key>
+	<string>分类</string>
+	<key>VI hint: PREVIOUS</key>
+	<string>上一项</string>
+	<key>VI hint: NEXT</key>
+	<string>下一项</string>
+	<key>VI hint: ACTIVATE</key>
+	<string>启用</string>
+	<key>VI hint: PLAY / PAUSE</key>
+	<string>播放／暂停</string>
+	<key>VI hint: PLAY</key>
+	<string>播放</string>
+	<key>VI hint: CLOSE</key>
+	<string>关闭</string>
+	<key>Show after 5 seconds of inactivity.</key>
+	<string>没有操作 5 秒后显示。</string>
+	<key>Includes the current time and duration for On Demand.</key>
+	<string>显示点播的当前进度和总时长。</string>
+	<key>Expanded opacity</key>
+	<string>展开时的不透明度</string>
+	<key>Blur strength</key>
+	<string>模糊强度</string>
+	<key>Darkness</key>
+	<string>背景暗度</string>
+	<key>Two-letter country code</key>
+	<string>两个字母的地区代码</string>
+	<key>Uses System Audio Recording permission.</key>
+	<string>需要「系统音频录制」权限。</string>
+	<key>Reads playing and paused tracks from Music and Spotify using Automation access.</key>
+	<string>使用「自动化」权限读取 Music 和 Spotify 中正在播放或已暂停的歌曲。</string>
+	<key>Sends a short audio sample to identify tracks when details or artwork are missing.</key>
+	<string>缺少歌曲信息或封面时，发送一小段音频以识别歌曲。</string>
+	<key>Recording settings</key>
+	<string>录音设置</string>
+	<key>Scheduled recordings</key>
+	<string>定时录音</string>
+	<key>Radio alarms</key>
+	<string>电台闹钟</string>
+	<key>Sleep timer</key>
+	<string>睡眠定时器</string>
+	<key>Song &amp; Lyrics</key>
+	<string>歌曲与歌词</string>
+	<key>Source information</key>
+	<string>音源信息</string>
+	<key>Themes</key>
+	<string>主题</string>
+	<key>Playlists</key>
+	<string>播放列表</string>
+	<key>Equalizer presets</key>
+	<string>均衡器预设</string>
+	<key>Stream monitor</key>
+	<string>串流监视器</string>
+	<key>Open a stream</key>
+	<string>打开网络串流</string>
+	<key>Cancel connection</key>
+	<string>取消连接</string>
+	<key>Stop Recording</key>
+	<string>停止录音</string>
+	<key>Record</key>
+	<string>录音</string>
+	<key>Playing %@</key>
+	<string>正在播放 %@</string>
+	<key>Connecting to %@…</key>
+	<string>正在连接 %@…</string>
+	<key>Reconnecting to %@…</key>
+	<string>正在重新连接 %@…</string>
+	<key>Click a shortcut to change it.
+Up / Down or vertical swipe: category · Left / Right or sideways swipe: stations
+Space: play or pause · Return: play · Escape: close · Turn Off: pause and close</key>
+	<string>点击快捷键即可修改。
+↑／↓ 或上下轻扫可切换分类，←／→ 或左右轻扫可切换电台。
+空格键可播放或暂停，Return 播放，Esc 退出，点击「关闭」会暂停并退出。</string>
+	<key>Search Apple Music</key>
+	<string>在 Apple Music 中搜索</string>
+	<key>Vehicle Information</key>
+	<string>载具信息</string>
+	<key>UNAVAILABLE</key>
+	<string>不可用</string>
+	<key>ADD A STATION TO GET STARTED</key>
+	<string>添加电台后即可收听</string>
+	<key>STATION CATALOG UNAVAILABLE</key>
+	<string>电台目录不可用</string>
+	<key>Press to open VI Radio</key>
+	<string>按下以打开 VI Radio</string>
+	<key>Open VI Radio to continue</key>
+	<string>打开 VI Radio 继续</string>
+	<key>Self Radio</key>
+	<string>自电台</string>
+	<key>SELF RADIO</key>
+	<string>自电台</string>
+	<key>Choose a music app for Self Radio. Automatic switching is optional.</key>
+	<string>为自电台选择一个音乐应用。自动切换可按需开启。</string>
+	<key>Reset %@ shortcut</key>
+	<string>重置「%@」快捷键</string>
+	<key>HEADLIGHTS</key>
+	<string>前照灯</string>
+	<key>NIGHT SHIFT</key>
+	<string>夜览</string>
+	<key>INTERIOR LIGHTS</key>
+	<string>车内灯</string>
+	<key>CAFFEINE</key>
+	<string>保持唤醒</string>
+	<key>VEHICLE LOCK</key>
+	<string>载具锁</string>
+	<key>AUDIO OUTPUT</key>
+	<string>音频输出</string>
+	<key>AUTOMATIC</key>
+	<string>自动</string>
+	<key>MAX</key>
+	<string>最亮</string>
+	<key>MANUAL</key>
+	<string>手动</string>
+	<key>ON</key>
+	<string>开启</string>
+	<key>UNLOCKED</key>
+	<string>已解锁</string>
+	<key>LOCKED</key>
+	<string>已锁定</string>
+	<key>ERROR</key>
+	<string>操作失败</string>
+	<key>Automatic uses the macOS Displays setting “Automatically adjust brightness”.</key>
+	<string>自动模式使用 macOS「显示器」中的「自动调节亮度」。</string>
+	<key>Automatic uses the macOS Keyboard setting “Adjust keyboard brightness in low light”.</key>
+	<string>自动模式使用 macOS「键盘」中的「在光线较暗时调节键盘亮度」。</string>
+	<key>Screen locking requires an active local macOS session.</key>
+	<string>锁定屏幕需要当前 Mac 有正在使用的本地会话。</string>
+	<key>Vehicle slot %lld of %lld</key>
+	<string>载具控制第 %lld 项，共 %lld 项</string>
+	<key>Apple</key>
+	<string>苹果</string>
+	<key>MacBook</key>
+	<string>麦克布克</string>
+	<key>MacBook Neo</key>
+	<string>麦克布克 霓欧</string>
+	<key>MacBook Air</key>
+	<string>麦克布克 埃尔</string>
+	<key>MacBook Pro</key>
+	<string>麦克布克 普罗</string>
+	<key>Porcelain</key>
+	<string>瓷</string>
+	<key>Graphite</key>
+	<string>墨</string>
+	<key>eternal sunshine</key>
+	<string>永恒阳光</string>
+	<key>vice city</key>
+	<string>罪城</string>
+	<key>Favorites</key>
+	<string>收藏</string>
+	<key>History</key>
+	<string>历史</string>
+	<key>Change %@ shortcut</key>
+	<string>修改「%@」快捷键</string>
+	<key>These shortcuts apply while Radio Dial is active.</key>
+	<string>这些快捷键在 Radio Dial 处于前台时生效。</string>
+	<key>That combination opens VI radio. Choose another shortcut.</key>
+	<string>这个组合键用于打开 VI 电台，请换一个快捷键。</string>
+	<key>Keep this key for navigation. Add a modifier key.</key>
+	<string>此按键用于导航，请搭配一个修饰键。</string>
+	<key>That shortcut is used by a standard menu command.</key>
+	<string>这个快捷键已被标准菜单命令使用。</string>
+	<key>That shortcut controls full screen.</key>
+	<string>这个快捷键用于切换全屏。</string>
+	<key>Already assigned to %@.</key>
+	<string>已分配给「%@」。</string>
+	<key>AfroBank FM</key>
+	<string>非洲乐行FM</string>
+	<key>Back Country Radio</key>
+	<string>乡村民谣电台</string>
+	<key>CircoLoco Records Radio</key>
+	<string>CircoLoco Records电台</string>
+	<key>Cocoteo FM</key>
+	<string>高傲FM</string>
+	<key>Dirty South Classics</key>
+	<string>脏南经典</string>
+	<key>Emotion 98.3</key>
+	<string>情感98.3</string>
+	<key>Gloriana Blues Radio</key>
+	<string>葛洛丽亚纳蓝调电台</string>
+	<key>Honey FM</key>
+	<string>大宝贝FM</string>
+	<key>Kaleidoscope FM</key>
+	<string>万花筒FM</string>
+	<key>Leonida Jazz Radio</key>
+	<string>雷奥奈达爵士电台</string>
+	<key>La Ola</key>
+	<string>热浪电台</string>
+	<key>Radio On-U</key>
+	<string>皆您电台</string>
+	<key>Stockyard FM</key>
+	<string>大围栏FM</string>
+	<key>Symphony FM</key>
+	<string>交响乐FM</string>
+	<key>The Chamber 106.6</key>
+	<string>步室106.6</string>
+	<key>The Sniper of La Perle</key>
+	<string>拉佩尔的狙击手</string>
+	<key>The Vault Radio</key>
+	<string>藏金窟电台</string>
+	<key>The Wipe</key>
+	<string>卸妆</string>
+	<key>V-Rock</key>
+	<string>V摇滚</string>
+	<key>Vice City FM</key>
+	<string>罪恶城FM</string>
+	<key>VCRR</key>
+	<string>VCRR</string>
+	<key>WorldWide FM</key>
+	<string>全球FM</string>
+	<key>WKTT</key>
+	<string>洞若观火</string>
+	<key>Unable to connect to YouTube</key>
+	<string>无法连接YouTube</string>
+	<key>Now Playing</key>
+	<string>正在播放</string>
+	<key>Playback request cancelled.</key>
+	<string>已取消播放请求。</string>
+	<key>Stream interrupted. Reconnecting in %@s…</key>
+	<string>串流已中断，%@ 秒后重新连接…</string>
+	<key>Shows the current station in Cover Flow</key>
+	<string>在 Cover Flow 中显示当前电台</string>
+	<key>Thrillbilly Mud Club Radio</key>
+	<string>乡巴佬泥潭俱乐部</string>
+	<key>Listening for external audio. If nothing is detected, check System Audio Recording permission.</key>
+	<string>正在监听外部音频。如果未检测到声音，请检查「系统音频录制」权限。</string>
+	<key>VI Radio</key>
+	<string>VI 电台</string>
+	<key>VI RADIO · LIVE PREVIEW</key>
+	<string>VI 电台 · 实时预览</string>
+	<key>macOS did not create the VI Radio keyboard event tap.</key>
+	<string>macOS 未能创建 VI 电台的键盘事件监听。</string>
+	<key>macOS disabled the VI Radio keyboard event tap.</key>
+	<string>macOS 已停用 VI 电台的键盘事件监听。</string>
+	<key>iFruit</key>
+	<string>爱果</string>
+</dict>
+</plist>

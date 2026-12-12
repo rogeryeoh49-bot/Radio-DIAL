@@ -34,6 +34,7 @@ struct ExternalMediaTrack: Sendable, Equatable {
     let title: String
     let artist: String
     let album: String
+    var isPlaying: Bool
     var artworkData: Data?
     var artworkURL: URL?
     var display: String { artist.isEmpty ? title : "\(artist) - \(title)" }
@@ -84,8 +85,12 @@ final class ExternalMediaMetadata: @unchecked Sendable {
               state == "playing" || (includePaused && state == "paused"),
               let id = result.atIndex(2)?.stringValue, let title = result.atIndex(3)?.stringValue, !title.isEmpty else { cached = nil; return (nil, nil) }
         var track = ExternalMediaTrack(player: bundle, id: id, title: title,
-                                       artist: result.atIndex(4)?.stringValue ?? "", album: result.atIndex(5)?.stringValue ?? "")
-        if let cached, cached.player == bundle, cached.id == id, cached.title == title { return (cached, nil) }
+                                       artist: result.atIndex(4)?.stringValue ?? "", album: result.atIndex(5)?.stringValue ?? "",
+                                       isPlaying: state == "playing")
+        if var cached, cached.player == bundle, cached.id == id, cached.title == title {
+            cached.isPlaying = track.isPlaying
+            return (cached, nil)
+        }
         if music {
             // Artwork is optional; an unavailable/cloud-only artwork never hides the station logo.
             let artworkScript = NSAppleScript(source: """

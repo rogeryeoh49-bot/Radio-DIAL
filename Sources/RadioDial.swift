@@ -11,27 +11,21 @@ enum RadioDialApp {
                 CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil)
             }
         }
+        #if RADIO_DIAL_ISOLATED_TEST
+        URLCache.shared = URLCache(memoryCapacity: 8 * 1024 * 1024, diskCapacity: 0, directory: nil)
+        #endif
         let app = NSApplication.shared
-        let iconAppearance = observeDockIcon(on: app)
+        AppIconManager.shared.start()
         let delegate = DialDelegate()
         app.delegate = delegate
         app.setActivationPolicy(.regular)
-        withExtendedLifetime((delegate, iconAppearance)) { app.run() }
+        withExtendedLifetime(delegate) { app.run() }
     }
+}
 
-    @MainActor private static func observeDockIcon(on app: NSApplication) -> NSKeyValueObservation? {
-        // The bundle supplies both appearances after the app quits. Set the
-        // running tile explicitly because AppKit can initially publish the fallback.
-        let lightIcon = Bundle.main.url(forResource: "RadioDial", withExtension: "icns").flatMap { NSImage(contentsOf: $0) }
-        let darkIcon = Bundle.main.url(forResource: "RadioDial-Dark", withExtension: "icns").flatMap { NSImage(contentsOf: $0) }
-        return app.observe(\.effectiveAppearance, options: [.initial, .new]) { _, change in
-            Task { @MainActor in
-                let appearance = change.newValue ?? app.effectiveAppearance
-                let dark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-                if let icon = dark ? darkIcon : lightIcon { app.applicationIconImage = icon }
-            }
-        }
-    }
+// Used to capture the outgoing size without invalidating the window during layout.
+private final class CoverFlowLayoutMeasurement {
+    var size: CGSize?
 }
 
 private struct DialWindow: View {
@@ -47,6 +41,7 @@ private struct DialWindow: View {
     @State private var stationQuery = ""
     @State private var podcastQuery = ""
     @State private var countrySelection = CountrySelection.all
+    @State private var countryMenuOrder = CountryMenuOrder()
     @State private var coverFlowCountryHovered = false
     @State private var genre = ""
     @State private var bitrate = 0
@@ -58,9 +53,11 @@ private struct DialWindow: View {
     @State private var showEQPresets = false
     @State private var seeking = false
     @State private var seekValue = 0.0
-    @State private var fullFrame: NSRect?
     @State private var window: NSWindow?
     @State private var coverFlowSupportsHDR = false
+    @State private var coverFlowFullScreenSize: CGSize?
+    @State private var coverFlowLayout = CoverFlowLayoutMeasurement()
+    @State private var coverFlowTransition: (id: UUID, entering: Bool, cardSize: CGFloat)?
     private enum CountrySelection: Hashable {
         case all
         case pinned(String)
@@ -79,6 +76,28 @@ private struct DialWindow: View {
         Catalog.Country(name: "UK", iso_3166_1: "GB"),
         Catalog.Country(name: "France", iso_3166_1: "FR")
     ]
+
+    @MainActor
+    private final class CountryMenuOrder {
+        private var lastInput: [Catalog.Country] = []
+        private var lastChinese: Bool?
+        private var lastLocale: Locale?
+        private var sorted: [Catalog.Country] = []
+
+        func countries(_ input: [Catalog.Country]) -> [Catalog.Country] {
+            let isChinese = InterfaceLanguage.isChinese
+            let locale = Locale.current
+            if lastChinese != isChinese || lastLocale != locale || lastInput != input {
+                sorted = input.map { country in
+                    DialWindow.pinnedCountries.first { $0.id == country.id } ?? country
+                }.sorted(by: interfaceCountryOrder)
+                lastInput = input
+                lastChinese = isChinese
+                lastLocale = locale
+            }
+            return sorted
+        }
+    }
 
     var palette: DialPalette { DialPalette(dial.prefs.theme) }
 
@@ -105,13 +124,40 @@ private struct DialWindow: View {
                     .padding(12)
             }
         }
-        .frame(minWidth: dial.mini ? 480 : 840, minHeight: dial.mini ? 250 : 620)
-        .background(WindowReader { window = $0; updateCoverFlowDisplay($0) })
+        .frame(minWidth: 840, minHeight: 620)
+        .background(WindowReader {
+            window = $0
+            updateCoverFlowDisplay($0)
+            updateCoverFlowFullScreenSize($0)
+        })
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeScreenNotification)) { note in
             if let changedWindow = note.object as? NSWindow, changedWindow === window {
                 updateCoverFlowDisplay(changedWindow)
+                if coverFlowFullScreenSize != nil, changedWindow.styleMask.contains(.fullScreen) {
+                    updateCoverFlowFullScreenSize(changedWindow)
+                }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)
+            .merge(with: NotificationCenter.default.publisher(for: NSWindow.willExitFullScreenNotification))) { note in
+                guard let changedWindow = note.object as? NSWindow, changedWindow === window,
+                      dial.prefs.theme == "Cover Flow", !reduceMotion, let layout = coverFlowLayout.size else { return }
+                let entering = note.name == NSWindow.willEnterFullScreenNotification
+                coverFlowTransition = (UUID(), entering, coverFlowCardSize(in: layout, fullScreen: !entering))
+            }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)
+            .merge(with: NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification))) { note in
+                guard let changedWindow = note.object as? NSWindow, changedWindow === window else { return }
+                // The system snapshots the window during its transition. Animate the live view after it returns.
+                DispatchQueue.main.async {
+                    let transitionID = coverFlowTransition?.id
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.44)) {
+                        updateCoverFlowFullScreenSize(changedWindow)
+                    } completion: {
+                        if coverFlowTransition?.id == transitionID { coverFlowTransition = nil }
+                    }
+                }
+            }
         .background(LinearGradient(colors: [palette.base, palette.base.opacity(0.93)], startPoint: .bottom, endPoint: .top))
         .foregroundStyle(palette.text)
         .tint(palette.accent)
@@ -136,18 +182,6 @@ private struct DialWindow: View {
                 showReceiverLibrary = false
             }
         }
-        .onChange(of: dial.mini) { _, mini in
-            guard let window else { return }
-            if mini {
-                fullFrame = window.frame
-                window.contentMinSize = NSSize(width: 480, height: 250)
-                let compact = NSRect(x: window.frame.minX, y: window.frame.maxY - 300, width: 540, height: 300)
-                DispatchQueue.main.async { window.setFrame(compact, display: true, animate: true) }
-            } else if let fullFrame {
-                window.contentMinSize = NSSize(width: 840, height: 620)
-                DispatchQueue.main.async { window.setFrame(fullFrame, display: true, animate: true) }
-            }
-        }
         .onChange(of: dial.prefs.theme) { _, theme in
             if theme == RadioReceiverStyle.name { dial.section = .radio }
         }
@@ -161,12 +195,16 @@ private struct DialWindow: View {
 
     private var regularTheme: some View {
         Group {
-            if dial.prefs.theme == RadioReceiverStyle.name && !dial.mini {
+            if dial.prefs.theme == RadioReceiverStyle.name {
                 RadioReceiver(dial: dial, country: receiverCountry, tools: receiverTools)
-            } else if dial.prefs.theme == "Cover Flow" && !dial.mini {
+            } else if dial.prefs.theme == "Cover Flow" {
                 CoverFlow(dial: dial, artwork: coverFlowArtwork, country: coverFlowCountry, library: stationLibraryButton, options: optionsMenu,
                           keyboardEnabled: !showReceiverLibrary && dial.pane == nil,
-                          supportsHDR: coverFlowSupportsHDR)
+                          supportsHDR: coverFlowSupportsHDR,
+                          fullScreenTransition: coverFlowTransition.map { ($0.entering, $0.cardSize) },
+                          layoutChanged: { coverFlowLayout.size = $0 },
+                          fullScreenProgress: coverFlowFullScreenSize == nil ? 0 : 1,
+                          controlScale: coverFlowControlScale)
             } else {
                 standardLayout
             }
@@ -184,18 +222,27 @@ private struct DialWindow: View {
         coverFlowSupportsHDR = (window.screen?.maximumPotentialExtendedDynamicRangeColorComponentValue ?? 1) > 1
     }
 
+    private func updateCoverFlowFullScreenSize(_ window: NSWindow) {
+        coverFlowFullScreenSize = window.styleMask.contains(.fullScreen) ? window.screen?.frame.size : nil
+    }
+
+    private var coverFlowControlScale: CGFloat {
+        guard let size = coverFlowFullScreenSize else { return 1 }
+        return min(1.42, max(1.16, min(size.width / 1320, size.height / 820)))
+    }
+
     private var standardLayout: some View {
         VStack(spacing: 0) {
             header
-            VStack(spacing: dial.mini ? 9 : 16) {
+            VStack(spacing: 16) {
                 display
                 controls
-                if !dial.mini { library }
+                library
             }
-            .padding(dial.mini ? 11 : 18)
+            .padding(18)
             .background(palette.panel, in: RoundedRectangle(cornerRadius: 15))
             .overlay { RoundedRectangle(cornerRadius: 15).strokeBorder(.white.opacity(0.08)) }
-            .padding(.horizontal, dial.mini ? 11 : 18)
+            .padding(.horizontal, 18)
             .padding(.bottom, 12)
             footer
         }
@@ -203,7 +250,7 @@ private struct DialWindow: View {
 
     private var receiverCountry: some View {
         countryMenu(resetFilters: true) { name in
-            Text(countrySelection == .all ? "Country" : name)
+            Text(countrySelection == .all ? uiText("Country") : name)
                 .font(.system(size: 12, weight: .semibold))
                 .lineLimit(1)
         }
@@ -213,13 +260,13 @@ private struct DialWindow: View {
         .modifier(ReceiverKeyFace(active: true))
     }
 
-    private var coverFlowCountry: some View {
+    private func coverFlowCountry(controlScale: CGFloat) -> some View {
         countryMenu(resetFilters: true) { name in
             Text(name)
-                .font(.custom("Punctum-Regular", size: 18))
+                .font(.custom("Punctum-Regular", size: 18 * controlScale))
                 .lineLimit(1)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 11 * controlScale)
+                .padding(.vertical, 6 * controlScale)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -238,7 +285,7 @@ private struct DialWindow: View {
 
     private var stationLibraryButton: some View {
         Button { showReceiverLibrary.toggle() } label: { Image(systemName: "list.bullet") }
-            .help("Station library").accessibilityLabel("Station library")
+            .help(uiText("Station library")).accessibilityLabel(uiText("Station library"))
             .gettingStartedHighlight(dial.gettingStartedStep == .stations && !showReceiverLibrary)
             .popover(isPresented: $showReceiverLibrary, arrowEdge: .bottom) {
                 library.padding(14).frame(width: 820, height: 390)
@@ -253,14 +300,12 @@ private struct DialWindow: View {
             Button {
                 if let source = dial.source { dial.favorite(source) }
             } label: { Image(systemName: dial.isFavorite ? "star.fill" : "star") }
-                .help(dial.isFavorite ? "Remove favorite" : "Add favorite")
+                .help(uiText(dial.isFavorite ? "Remove favorite" : "Add favorite"))
                 .accessibilityLabel(dial.isFavorite ? "Remove favorite" : "Add favorite")
                 .disabled(dial.source?.isRadio != true)
             Button { dial.pane = .lyrics } label: { Image(systemName: "music.note") }
-                .help("Song and Lyrics").accessibilityLabel("Song and Lyrics")
+                .help(uiText("Song and Lyrics")).accessibilityLabel(uiText("Song and Lyrics"))
             optionsMenu
-            Button { dial.mini.toggle() } label: { Image(systemName: "pip.enter") }
-                .help("Mini player").accessibilityLabel("Mini player")
         }
         .buttonStyle(.borderless)
         .tint(Color(rgb: 0x343B38))
@@ -269,43 +314,36 @@ private struct DialWindow: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 18) {
             Text("RADIO DIAL")
-                .font(.system(size: dial.mini ? 20 : 27, weight: .black, design: .serif))
+                .font(.system(size: 27, weight: .black, design: .serif))
                 .tracking(2)
                 .accessibilityAddTraits(.isHeader)
-            if !dial.mini {
-                Label(dial.stationCount.map { "\($0.formatted())+ stations" } ?? "Internet radio", systemImage: "radio")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(palette.accent)
-            }
+            Label(dial.stationCount.map { "\($0.formatted())+ stations" } ?? "Internet radio", systemImage: "radio")
+                .font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(palette.accent)
             Spacer()
             optionsMenu
-            Button { dial.mini.toggle() } label: {
-                Image(systemName: dial.mini ? "arrow.up.left.and.arrow.down.right" : "pip.enter")
-            }
-            .help(dial.mini ? "Full player" : "Mini player")
-            .accessibilityLabel(dial.mini ? "Full player" : "Mini player")
         }
         .padding(.horizontal, 21)
-        .padding(.vertical, dial.mini ? 8 : 14)
+        .padding(.vertical, 14)
     }
 
     private var optionsMenu: some View {
         Menu {
-            Button("Open Stream…") { dial.pane = .custom }
-            Button("Sleep Timer…") { dial.pane = .sleep }
-            Button("Playlists…") { dial.pane = .playlist }
+            Button(uiText("Open Stream…")) { dial.pane = .custom }
+            Button(uiText("Sleep Timer…")) { dial.pane = .sleep }
+            Button(uiText("Playlists…")) { dial.pane = .playlist }
             Menu("Schedules") {
-                Button("Alarms…") { dial.pane = .alarms }
-                Button("Scheduled Recordings…") { dial.pane = .scheduled }
+                Button(uiText("Alarms…")) { dial.pane = .alarms }
+                Button(uiText("Scheduled Recordings…")) { dial.pane = .scheduled }
             }
             Divider()
-            Button("Settings…", action: openSettings)
+            Button(uiText("Settings…"), action: openSettings)
         } label: {
-            Label("More Options", systemImage: "ellipsis").labelStyle(.iconOnly)
+            Label(uiText("More Options"), systemImage: "ellipsis").labelStyle(.iconOnly)
         }
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("More Options")
-        .accessibilityLabel("More Options")
+        .help(uiText("More Options"))
+        .accessibilityLabel(uiText("More Options"))
     }
 
     private var display: some View {
@@ -315,8 +353,8 @@ private struct DialWindow: View {
                     .fill(dial.playback == .playing ? palette.signal : dial.playback == .connecting ? .orange : palette.secondary)
                     .frame(width: 8, height: 8)
                     .shadow(color: dial.playback == .playing ? palette.signal : .clear, radius: 5)
-                Text(dial.source?.title ?? "Tune in")
-                    .font(.system(size: dial.mini ? 17 : 21, weight: .bold, design: .rounded))
+                Text(dial.source?.interfaceTitle ?? uiText("Tune in"))
+                    .font(.system(size: 21, weight: .bold, design: .rounded))
                     .foregroundStyle(palette.signal)
                     .lineLimit(1)
                 Spacer()
@@ -331,7 +369,7 @@ private struct DialWindow: View {
                 }
             }
             HStack(spacing: 10) {
-                Text(dial.track.isEmpty ? dial.source?.subtitle.nonempty ?? "LIVE RADIO  /  PODCASTS" : dial.track)
+                Text(dial.track.isEmpty ? dial.source?.subtitle.nonempty ?? uiText("LIVE RADIO  /  PODCASTS") : dial.track)
                     .font(.system(.caption, design: .monospaced)).foregroundStyle(palette.secondary).lineLimit(1)
                 Spacer(minLength: 0)
                 if !dial.track.isEmpty, dial.playback != .stopped, let url = dial.appleMusicURL {
@@ -341,21 +379,21 @@ private struct DialWindow: View {
             HStack(alignment: .bottom, spacing: 13) {
                 Artwork(url: dial.art, icon: dial.source?.episode == true ? "waveform" : "radio", palette: palette)
                     .id(dial.art)
-                    .frame(width: dial.mini ? 55 : 105, height: dial.mini ? 55 : 105)
+                    .frame(width: 105, height: 105)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Visualization").font(.caption).foregroundStyle(palette.secondary)
-                        Picker("Visualization", selection: $dial.prefs.visualizer) {
+                        Text(uiText("Visualization")).font(.caption).foregroundStyle(palette.secondary)
+                        Picker(uiText("Visualization"), selection: $dial.prefs.visualizer) {
                             ForEach(Scope.modes, id: \.self) { Text($0) }
                         }
                         .labelsHidden().fixedSize()
                         Spacer()
-                        Text("STEREO  ·  44.1 kHz").font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(palette.secondary)
+                        Text(uiText("STEREO  ·  44.1 kHz")).font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(palette.secondary)
                     }
                     Scope(meter: dial.meter, mode: dial.prefs.visualizer, palette: palette)
                 }
             }
-            .frame(height: dial.mini ? 63 : 110)
+            .frame(height: 110)
             if dial.length > 0 && dial.source?.isRadio == false {
                 HStack {
                     Text(timeLabel(dial.elapsed))
@@ -365,46 +403,44 @@ private struct DialWindow: View {
                         else { dial.seek(seekValue) }
                         seeking = editing
                     })
-                    .accessibilityLabel("Playback position")
+                    .accessibilityLabel(uiText("Playback position"))
                     Text(timeLabel(dial.length))
                 }
                 .font(.system(.caption, design: .monospaced))
                 .foregroundStyle(palette.secondary)
             }
         }
-        .padding(dial.mini ? 10 : 15)
+        .padding(15)
         .background(palette.displayBackground, in: RoundedRectangle(cornerRadius: 12))
         .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.07)) }
     }
 
     private var controls: some View {
-        HStack(spacing: dial.mini ? 8 : 11) {
-            round("Stop", "stop.fill", tint: palette.secondary) { dial.stop() }
-            round(dial.playback == .playing ? "Pause" : dial.playback == .connecting ? "Cancel connection" : "Play",
+        HStack(spacing: 11) {
+            round(uiText("Stop"), "stop.fill", tint: palette.secondary) { dial.stop() }
+            round(uiText(dial.playback == .playing ? "Pause" : dial.playback == .connecting ? "Cancel connection" : "Play"),
                   dial.playback == .playing ? "pause.fill" : dial.playback == .connecting ? "ellipsis" : "play.fill", tint: palette.signal, active: true) { dial.togglePlayback() }
-            round(dial.recording ? "Stop Recording" : "Record", "record.circle", tint: dial.recording ? .red : palette.secondary, active: dial.recording) { dial.toggleRecording() }
-            round(dial.isFavorite ? "Remove Favorite" : "Add Favorite", dial.isFavorite ? "star.fill" : "star", tint: dial.isFavorite ? .orange : palette.secondary, active: dial.isFavorite) {
+            round(uiText(dial.recording ? "Stop Recording" : "Record"), "record.circle", tint: dial.recording ? .red : palette.secondary, active: dial.recording) { dial.toggleRecording() }
+            round(uiText(dial.isFavorite ? "Remove Favorite" : "Add Favorite"), dial.isFavorite ? "star.fill" : "star", tint: dial.isFavorite ? .orange : palette.secondary, active: dial.isFavorite) {
                 if let source = dial.source { dial.favorite(source) }
             }
-            round("Station Info", "info", tint: palette.secondary) { dial.pane = .info }
-            round("Song and Lyrics", "music.note", tint: palette.secondary) { dial.pane = .lyrics }
+            round(uiText("Station Info"), "info", tint: palette.secondary) { dial.pane = .info }
+            round(uiText("Song and Lyrics"), "music.note", tint: palette.secondary) { dial.pane = .lyrics }
             Spacer(minLength: 2)
-            if !dial.mini {
-                Rectangle().fill(.white.opacity(0.09)).frame(width: 1, height: 49)
-                eqButton
-                ForEach(DialState.EQBand.allCases, id: \.self) { band in
-                    DialKnob(label: band.rawValue, value: dial.gain(for: band), range: -12...12, neutral: 0,
-                             tint: dial.isEQEnabled ? eqTint(band) : palette.secondary) { dial.setGain(band, $0) }
-                        .disabled(!dial.isEQEnabled)
-                        .opacity(dial.isEQEnabled ? 1 : 0.55)
-                }
-                Rectangle().fill(.white.opacity(0.09)).frame(width: 1, height: 49)
+            Rectangle().fill(.white.opacity(0.09)).frame(width: 1, height: 49)
+            eqButton
+            ForEach(DialState.EQBand.allCases, id: \.self) { band in
+                DialKnob(label: band.rawValue, value: dial.gain(for: band), range: -12...12, neutral: 0,
+                         tint: dial.isEQEnabled ? eqTint(band) : palette.secondary) { dial.setGain(band, $0) }
+                    .disabled(!dial.isEQEnabled)
+                    .opacity(dial.isEQEnabled ? 1 : 0.55)
             }
+            Rectangle().fill(.white.opacity(0.09)).frame(width: 1, height: 49)
             DialKnob(label: "VOL", value: dial.prefs.volume, range: 0...100, neutral: 80, tint: palette.signal) { dial.setVolume($0) }
-                .contextMenu { Button("Mute / Unmute") { dial.toggleMute() } }
+                .contextMenu { Button(uiText("Mute / Unmute")) { dial.toggleMute() } }
         }
         .padding(.horizontal, 4)
-        .padding(.vertical, dial.mini ? 0 : 2)
+        .padding(.vertical, 2)
     }
 
     private var eqButton: some View {
@@ -419,9 +455,9 @@ private struct DialWindow: View {
         .popover(isPresented: $showEQPresets, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("EQ Presets").font(.headline)
+                    Text(uiText("EQ Presets")).font(.headline)
                     Spacer()
-                    Button("Turn EQ Off") {
+                    Button(uiText("Turn EQ Off")) {
                         dial.setEQEnabled(false)
                         showEQPresets = false
                     }
@@ -475,7 +511,7 @@ private struct DialWindow: View {
                                           @ViewBuilder label: () -> Label) -> some View {
         Button(action: action) {
             label()
-                .frame(width: dial.mini ? 32 : 40, height: dial.mini ? 32 : 40)
+                .frame(width: 40, height: 40)
                 .foregroundStyle(active ? (palette.light ? Color.white : palette.displayBackground) : tint)
                 .background(LinearGradient(colors: active ? [tint.opacity(palette.light ? 0.95 : 0.9), tint.opacity(palette.light ? 0.75 : 0.65)] : [.white.opacity(0.08), .black.opacity(0.08)],
                                            startPoint: .top, endPoint: .bottom), in: Circle())
@@ -494,7 +530,7 @@ private struct DialWindow: View {
             HStack(spacing: 7) {
                 ForEach(DialState.Section.allCases, id: \.self) { item in
                     Button { dial.section = item } label: {
-                        Label(item.rawValue.uppercased(), systemImage: sectionIcon(item))
+                        Label(uiText(item.rawValue).uppercased(), systemImage: sectionIcon(item))
                             .font(.system(size: 11, weight: .bold, design: .serif))
                             .padding(.horizontal, 15).padding(.vertical, 9)
                             .background(dial.section == item ? palette.inset : .clear, in: UnevenRoundedRectangle(topLeadingRadius: 6, topTrailingRadius: 6))
@@ -534,23 +570,23 @@ private struct DialWindow: View {
         Group {
             HStack(spacing: 7) {
                 countryPicker
-                Picker("Genre", selection: $genre) {
-                    Text("All Genres").tag("")
+                Picker(uiText("Genre"), selection: $genre) {
+                    Text(uiText("All Genres")).tag("")
                     ForEach(dial.tags, id: \.self) { Text($0.capitalized).tag($0) }
                 }.labelsHidden().frame(maxWidth: 130)
-                Picker("Bitrate", selection: $bitrate) {
-                    Text("All Qualities").tag(0)
+                Picker(uiText("Bitrate"), selection: $bitrate) {
+                    Text(uiText("All Qualities")).tag(0)
                     ForEach([64, 128, 192, 256, 320], id: \.self) { Text("\($0)+ kbps").tag($0) }
                 }.labelsHidden().frame(maxWidth: 115)
                 Menu {
-                    Button("Most Played") { sort = "clickcount" }
-                    Button("Most Voted") { sort = "votes" }
-                    Button("Alphabetical") { sort = "name" }
-                    Button("Highest Bitrate") { sort = "bitrate" }
-                } label: { Image(systemName: "arrow.up.arrow.down") }.fixedSize().help("Sort Stations")
-                TextField("Search stations…", text: $stationQuery).onSubmit { search() }
+                    Button(uiText("Most Played")) { sort = "clickcount" }
+                    Button(uiText("Most Voted")) { sort = "votes" }
+                    Button(uiText("Alphabetical")) { sort = "name" }
+                    Button(uiText("Highest Bitrate")) { sort = "bitrate" }
+                } label: { Image(systemName: "arrow.up.arrow.down") }.fixedSize().help(uiText("Sort Stations"))
+                TextField(uiText("Search stations…"), text: $stationQuery).onSubmit { search() }
                     .gettingStartedHighlight(dial.gettingStartedStep == .stations)
-                Button("Search") { search() }.buttonStyle(.borderedProminent)
+                Button(uiText("Search")) { search() }.buttonStyle(.borderedProminent)
             }
             if !dial.radioError.isEmpty { Text(dial.radioError).font(.caption).foregroundStyle(.orange) }
             table(dial.stations, empty: dial.busy ? "Loading stations…" : "No stations found.", more: dial.more,
@@ -568,25 +604,23 @@ private struct DialWindow: View {
     }
 
     private func countryMenu<Title: View>(resetFilters: Bool = false, @ViewBuilder title: (String) -> Title) -> some View {
-        let countries = dial.countries.map { country in
-            Self.pinnedCountries.first { $0.id == country.id } ?? country
-        }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        let countries = countryMenuOrder.countries(dial.countries)
 
         let name = (Self.pinnedCountries + countries).first { $0.id == countrySelection.code }?.name ?? (countrySelection.code.isEmpty ? "All Countries" : countrySelection.code)
         return Menu {
             ForEach(Self.pinnedCountries) { country in
-                countryOption(country.name, selection: .pinned(country.id), resetFilters: resetFilters)
+                countryOption(interfaceCountryName(country.name, code: country.id), selection: .pinned(country.id), resetFilters: resetFilters)
             }
             Divider()
-            countryOption("All Countries", selection: .all, resetFilters: resetFilters)
+            countryOption(uiText("All Countries"), selection: .all, resetFilters: resetFilters)
             ForEach(countries.filter { country in !Self.pinnedCountries.contains(where: { $0.id == country.id }) }) { country in
-                countryOption(country.name, selection: .directory(country.id), resetFilters: resetFilters)
+                countryOption(interfaceCountryName(country.name, code: country.id), selection: .directory(country.id), resetFilters: resetFilters)
             }
         } label: {
             title(name)
         }
         .menuOrder(.fixed)
-        .accessibilityLabel("Country")
+        .accessibilityLabel(uiText("Country"))
         .accessibilityValue(name)
         .help(name)
     }
@@ -620,14 +654,14 @@ private struct DialWindow: View {
         Group {
             HStack {
                 if let selected = dial.selectedPodcast {
-                    Button { dial.backToPodcasts() } label: { Label("Back", systemImage: "chevron.left") }
+                    Button { dial.backToPodcasts() } label: { Label(uiText("Back"), systemImage: "chevron.left") }
                     Text(selected.title).font(.headline).lineLimit(1)
                     Spacer()
                     Button { dial.favorite(selected) } label: { Image(systemName: dial.prefs.favorites.contains(selected) ? "star.fill" : "star") }
-                        .help("Favorite Podcast")
+                        .help(uiText("Favorite Podcast"))
                 } else {
-                    TextField("Search podcasts…", text: $podcastQuery).onSubmit { dial.searchPodcasts(podcastQuery) }
-                    Button("Search") { dial.searchPodcasts(podcastQuery) }.buttonStyle(.borderedProminent)
+                    TextField(uiText("Search podcasts…"), text: $podcastQuery).onSubmit { dial.searchPodcasts(podcastQuery) }
+                    Button(uiText("Search")) { dial.searchPodcasts(podcastQuery) }.buttonStyle(.borderedProminent)
                 }
             }
             table(dial.selectedPodcast == nil ? dial.podcasts : dial.episodes,
@@ -638,12 +672,12 @@ private struct DialWindow: View {
     private var favorites: some View {
         Group {
             HStack {
-                Picker("Favorite Type", selection: $activeFavoriteType) {
-                    Text("Radio").tag(0)
-                    Text("Podcasts").tag(1)
+                Picker(uiText("Favorite Type"), selection: $activeFavoriteType) {
+                    Text(uiText("Radio")).tag(0)
+                    Text(uiText("Podcasts")).tag(1)
                 }.pickerStyle(.segmented).labelsHidden().frame(width: 200)
                 Spacer()
-                Button("Import / Export") { dial.pane = .playlist }
+                Button(uiText("Import / Export")) { dial.pane = .playlist }
             }
             table(dial.prefs.favorites.filter { activeFavoriteType == 0 ? $0.isStation : !$0.isStation }, empty: "No favorites here yet.") { dial.open($0) }
         }
@@ -652,12 +686,12 @@ private struct DialWindow: View {
     private var history: some View {
         Group {
             HStack {
-                Text("Recently played").font(.headline)
+                Text(uiText("Recently played")).font(.headline)
                 Spacer()
-                Button("Clear History…") { clearHistory = true }.disabled(dial.prefs.history.isEmpty)
+                Button(uiText("Clear History…")) { clearHistory = true }.disabled(dial.prefs.history.isEmpty)
             }
             .confirmationDialog("Clear listening history?", isPresented: $clearHistory) {
-                Button("Clear History", role: .destructive) { dial.prefs.history.removeAll() }
+                Button(uiText("Clear History"), role: .destructive) { dial.prefs.history.removeAll() }
             }
             ScrollView {
                 if dial.prefs.history.isEmpty { emptyState("No listening history yet.") }
@@ -665,7 +699,7 @@ private struct DialWindow: View {
                     ForEach(dial.prefs.history) { visit in
                         row(visit.source, hint: visit.date.formatted(date: .abbreviated, time: .shortened)) { dial.open(visit.source) }
                             .contextMenu {
-                                Button("Remove from History") { dial.prefs.history.removeAll { $0.id == visit.id } }
+                                Button(uiText("Remove from History")) { dial.prefs.history.removeAll { $0.id == visit.id } }
                             }
                     }
                 }
@@ -676,13 +710,13 @@ private struct DialWindow: View {
     private var files: some View {
         Group {
             HStack {
-                Picker("Local Media", selection: $filesTab) {
-                    Text("Recordings").tag(0)
-                    Text("Downloaded Podcasts").tag(1)
+                Picker(uiText("Local Media"), selection: $filesTab) {
+                    Text(uiText("Recordings")).tag(0)
+                    Text(uiText("Downloaded Podcasts")).tag(1)
                 }.pickerStyle(.segmented).labelsHidden().frame(width: 285)
                 Spacer()
-                Button("Refresh") { dial.refreshFiles() }
-                Button("Open Folder") { dial.openFolder(filesTab == 0 ? dial.prefs.capture.folder : dial.downloadFolder) }
+                Button(uiText("Refresh")) { dial.refreshFiles() }
+                Button(uiText("Open Folder")) { dial.openFolder(filesTab == 0 ? dial.prefs.capture.folder : dial.downloadFolder) }
             }
             table(filesTab == 0 ? dial.recordings : dial.downloads, empty: filesTab == 0 ? "Record a station using the red Record control." : "Download an episode from its context menu.") { dial.open($0) }
         }
@@ -703,7 +737,7 @@ private struct DialWindow: View {
                         row(item, hint: item.subtitle.nonempty ?? item.tags) { action(item) }
                             .contextMenu { rowMenu(item) }
                     }
-                    if more { Button(dial.busy ? "Loading…" : "Load More") { search(append: true) }.disabled(dial.busy).padding(8) }
+                    if more { Button(uiText(dial.busy ? "Loading…" : "Load More")) { search(append: true) }.disabled(dial.busy).padding(8) }
                 }
             }
         }
@@ -721,7 +755,7 @@ private struct DialWindow: View {
             HStack(spacing: 9) {
                 Image(systemName: dial.source?.id == item.id && dial.playback == .playing ? "waveform" : item.isSelfRadio ? "speaker.wave.2" : item.feed != nil ? "mic" : item.isRadio ? "radio" : "play.circle")
                     .frame(width: 19).foregroundStyle(dial.source?.id == item.id ? palette.signal : palette.accent)
-                Text(item.title).font(.system(size: 13, weight: .medium, design: .serif)).lineLimit(1)
+                Text(item.interfaceTitle).font(.system(size: 13, weight: .medium, design: .serif)).lineLimit(1)
                 if item.isSelfRadio { Text(dial.selfRadio.displayStatus).font(.caption).foregroundStyle(palette.secondary) }
                 if item.bitrate > 0 {
                     Text("\(item.bitrate) kbps").font(.system(size: 10, weight: .medium, design: .monospaced))
@@ -729,7 +763,7 @@ private struct DialWindow: View {
                 }
                 if !hint.isEmpty { Text(hint).font(.caption).foregroundStyle(palette.secondary).lineLimit(1) }
                 Spacer(minLength: 6)
-                if !item.country.isEmpty { Text(item.country.replacingOccurrences(of: "_", with: " ")).font(.caption).foregroundStyle(palette.secondary).lineLimit(1) }
+                if !item.country.isEmpty { Text(interfaceCountryName(item.country.replacingOccurrences(of: "_", with: " "), directory: dial.countries)).font(.caption).foregroundStyle(palette.secondary).lineLimit(1) }
                 Image(systemName: "chevron.right").font(.system(size: 8, weight: .semibold)).foregroundStyle(palette.secondary)
             }
             .padding(.horizontal, 8).padding(.vertical, 6)
@@ -740,29 +774,29 @@ private struct DialWindow: View {
     }
 
     @ViewBuilder private func rowMenu(_ item: Source) -> some View {
-        Button(item.feed == nil ? "Play" : "Show Episodes") { dial.open(item) }
+        Button(uiText(item.feed == nil ? "Play" : "Show Episodes")) { dial.open(item) }
         if item.url.isFileURL {
-            Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
+            Button(uiText("Reveal in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
         } else {
-            Button(dial.prefs.favorites.contains(where: { $0.id == item.id }) ? "Remove Favorite" : "Add Favorite") { dial.favorite(item) }
+            Button(uiText(dial.prefs.favorites.contains(where: { $0.id == item.id }) ? "Remove Favorite" : "Add Favorite")) { dial.favorite(item) }
             if dial.section == .favorites {
-                Button("Move Up") { dial.moveFavorite(item, by: -1) }
-                Button("Move Down") { dial.moveFavorite(item, by: 1) }
+                Button(uiText("Move Up")) { dial.moveFavorite(item, by: -1) }
+                Button(uiText("Move Down")) { dial.moveFavorite(item, by: 1) }
             }
-            if item.episode && !item.url.isFileURL { Button("Download Episode") { dial.download(item) } }
+            if item.episode && !item.url.isFileURL { Button(uiText("Download Episode")) { dial.download(item) } }
             if item.isRadio {
-                Button("Test Stream") { dial.test(item) }
-                if UUID(uuidString: item.id) != nil { Button("Vote on Radio Browser") { dial.vote(item) } }
+                Button(uiText("Test Stream")) { dial.test(item) }
+                if UUID(uuidString: item.id) != nil { Button(uiText("Vote on Radio Browser")) { dial.vote(item) } }
             }
-            if let site = item.website { Button("Open Website") { NSWorkspace.shared.open(site) } }
-            Button("Copy URL") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.url.absoluteString, forType: .string) }
+            if let site = item.website { Button(uiText("Open Website")) { NSWorkspace.shared.open(site) } }
+            Button(uiText("Copy URL")) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.url.absoluteString, forType: .string) }
         }
     }
 
     private var footer: some View {
         HStack(spacing: 10) {
             Circle().fill(dial.playback == .playing ? palette.signal : palette.accent).frame(width: 5, height: 5)
-            Text(dial.status).lineLimit(1).help(dial.status)
+            Text(localizedPlaybackStatus(dial.status)).lineLimit(1).help(localizedPlaybackStatus(dial.status))
             Spacer()
             if let source = dial.source, !source.codec.isEmpty {
                 Text(source.codec + (source.bitrate > 0 ? "  •  \(source.bitrate) kbps" : ""))
@@ -794,8 +828,8 @@ struct AppleMusicButton: View {
         .buttonStyle(.plain)
         .fixedSize()
         .onHover { hovered = $0 }
-        .accessibilityLabel("Open in Apple Music")
-        .help("Open this song in Apple Music")
+        .accessibilityLabel(uiText("Open in Apple Music"))
+        .help(uiText("Open this song in Apple Music"))
     }
 }
 
@@ -859,6 +893,7 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
     private var player: DialState?
     private var nowPlaying: NowPlaying?
     private var window: NSWindow?
+    private let aboutWindow = AboutWindow()
     private var settingsWindow: NSWindow?
     private var gettingStartedWindow: NSWindow?
     private var statusItem: NSStatusItem?
@@ -867,6 +902,7 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
     private var viPreferences: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppIconManager.shared.connectDockTile()
         let model = DialState()
         player = model
         nowPlaying = NowPlaying(dial: model)
@@ -908,7 +944,8 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
             guard let self, !VIRadioController.shared.visible, !VIShortcutRecorder.isRecording,
                   let dial = self.dial, event.window?.attachedSheet == nil else { return event }
             if let eventWindow = event.window,
-               eventWindow === self.settingsWindow || eventWindow === self.gettingStartedWindow { return event }
+               eventWindow === self.settingsWindow || eventWindow === self.gettingStartedWindow
+                   || eventWindow === self.aboutWindow.window { return event }
             if dial.gettingStartedStep == .viRadio, dial.prefs.viEnabled != false {
                 let shortcut = dial.prefs.viShortcut ?? VIShortcut()
                 if shortcut.keyCode == UInt32(event.keyCode), shortcut.modifiers == VIShortcut.modifiers(from: event) {
@@ -928,7 +965,7 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
             }) {
                 if modifiers.isEmpty && event.window?.firstResponder is NSTextView { return event }
                 if action == .playPause, VIRadioController.shared.activeOnDemandStation == nil,
-                   dial.prefs.theme == "Cover Flow", !dial.mini { return event }
+                   dial.prefs.theme == "Cover Flow" { return event }
                 if event.isARepeat && ![AppShortcutAction.volumeUp, .volumeDown].contains(action) { return nil }
                 switch action {
                 case .playPause: self.playPause()
@@ -937,7 +974,6 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
                 case .volumeUp: dial.setVolume(dial.prefs.volume + 5)
                 case .volumeDown: dial.setVolume(dial.prefs.volume - 5)
                 case .mute: dial.toggleMute()
-                case .mini: dial.mini.toggle()
                 }
                 return nil
             }
@@ -954,63 +990,69 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
         return true
     }
 
+    private func refreshInterfaceLanguage() {
+        installMenus()
+        settingsWindow?.title = uiText("Radio Dial Settings")
+        gettingStartedWindow?.title = uiText("Getting Started")
+        statusItem?.menu = makeStatusMenu()
+    }
+
     private func installMenus() {
         let root = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(item("About Radio Dial", #selector(showAbout)))
-        appMenu.addItem(item("Check for Updates…", #selector(checkForUpdates), "u"))
-        appMenu.addItem(item("Settings…", #selector(showSettings), ","))
+        appMenu.addItem(item(AboutWindow.title, #selector(showAbout)))
+        appMenu.addItem(item(uiText("Check for Updates…"), #selector(checkForUpdates), "u"))
+        appMenu.addItem(item(uiText("Settings…"), #selector(showSettings), ","))
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Hide Radio Dial", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        appMenu.addItem(withTitle: "Quit Radio Dial", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: uiText("Hide Radio Dial"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: uiText("Quit Radio Dial"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         root.addItem(appItem)
         let fileItem = NSMenuItem()
-        let fileMenu = NSMenu(title: "File")
-        fileMenu.addItem(item("Open Stream…", #selector(showStream), "o"))
-        fileMenu.addItem(item("Import Playlist…", #selector(importPlaylist)))
-        fileMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let fileMenu = NSMenu(title: uiText("File"))
+        fileMenu.addItem(item(uiText("Open Stream…"), #selector(showStream), "o"))
+        fileMenu.addItem(item(uiText("Import Playlist…"), #selector(importPlaylist)))
+        fileMenu.addItem(withTitle: uiText("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         fileItem.submenu = fileMenu
         root.addItem(fileItem)
         let playbackItem = NSMenuItem()
-        let playbackMenu = NSMenu(title: "Playback")
-        playbackMenu.addItem(item("Play / Pause", #selector(playPause)))
-        playbackMenu.addItem(item("Stop", #selector(stop), "."))
-        playbackMenu.addItem(item("Start / Stop Recording", #selector(record), "R"))
-        playbackMenu.addItem(item("Mini Player", #selector(mini), "I"))
-        playbackMenu.addItem(item("Volume Up", #selector(volumeUp)))
-        playbackMenu.addItem(item("Volume Down", #selector(volumeDown)))
-        playbackMenu.addItem(item("Mute / Unmute", #selector(mute)))
+        let playbackMenu = NSMenu(title: uiText("Playback"))
+        playbackMenu.addItem(item(uiText("Play / Pause"), #selector(playPause)))
+        playbackMenu.addItem(item(uiText("Stop"), #selector(stop), "."))
+        playbackMenu.addItem(item(uiText("Start / Stop Recording"), #selector(record), "R"))
+        playbackMenu.addItem(item(uiText("Volume Up"), #selector(volumeUp)))
+        playbackMenu.addItem(item(uiText("Volume Down"), #selector(volumeDown)))
+        playbackMenu.addItem(item(uiText("Mute / Unmute"), #selector(mute)))
         playbackItem.submenu = playbackMenu
         root.addItem(playbackItem)
         let editItem = NSMenuItem()
-        let editMenu = NSMenu(title: "Edit")
-        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let editMenu = NSMenu(title: uiText("Edit"))
+        editMenu.addItem(withTitle: uiText("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: uiText("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: uiText("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: uiText("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = editMenu
         root.insertItem(editItem, at: 2)
         let viewItem = NSMenuItem()
-        let viewMenu = NSMenu(title: "View")
-        let fullscreen = NSMenuItem(title: "Enter Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        let viewMenu = NSMenu(title: uiText("View"))
+        let fullscreen = NSMenuItem(title: uiText("Enter Full Screen"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         fullscreen.keyEquivalentModifierMask = [.control, .command]
         viewMenu.addItem(fullscreen)
-        viewMenu.addItem(item("Show GTA Radio Selector — " + (dial?.prefs.viShortcut ?? VIShortcut()).label, #selector(showVIRadio)))
+        viewMenu.addItem(item(uiText("Show GTA Radio Selector — ") + (dial?.prefs.viShortcut ?? VIShortcut()).label, #selector(showVIRadio)))
         viewItem.submenu = viewMenu
         root.insertItem(viewItem, at: 3)
         let windowItem = NSMenuItem()
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        let windowMenu = NSMenu(title: uiText("Window"))
+        windowMenu.addItem(withTitle: uiText("Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(withTitle: uiText("Zoom"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
         windowMenu.addItem(.separator())
-        windowMenu.addItem(withTitle: "Bring All to Front", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
+        windowMenu.addItem(withTitle: uiText("Bring All to Front"), action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
         windowItem.submenu = windowMenu
         root.addItem(windowItem)
         let helpItem = NSMenuItem()
-        let helpMenu = NSMenu(title: "Help")
-        helpMenu.addItem(item("Getting Started…", #selector(showGettingStarted)))
+        let helpMenu = NSMenu(title: uiText("Help"))
+        helpMenu.addItem(item(uiText("Getting Started…"), #selector(showGettingStarted)))
         helpItem.submenu = helpMenu
         root.addItem(helpItem)
         NSApp.mainMenu = root
@@ -1023,7 +1065,7 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
         guard let dial else { return }
         let actions: [Selector: AppShortcutAction] = [#selector(playPause): .playPause, #selector(stop): .stop,
             #selector(record): .record, #selector(volumeUp): .volumeUp, #selector(volumeDown): .volumeDown,
-            #selector(mute): .mute, #selector(mini): .mini]
+            #selector(mute): .mute]
         for menu in NSApp.mainMenu?.items.compactMap(\.submenu) ?? [] {
             for item in menu.items {
                 guard let selector = item.action, let action = actions[selector] else { continue }
@@ -1043,14 +1085,18 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
         guard statusItem == nil else { return }
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         status.button?.image = NSImage(systemSymbolName: "radio", accessibilityDescription: "Radio Dial")
-        let menu = NSMenu()
-        menu.addItem(item("Show Radio Dial", #selector(showPlayer)))
-        menu.addItem(item("Play / Pause", #selector(playPause)))
-        menu.addItem(item("Stop", #selector(stop)))
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Radio Dial", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
-        status.menu = menu
+        status.menu = makeStatusMenu()
         statusItem = status
+    }
+
+    private func makeStatusMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.addItem(item(uiText("Show Radio Dial"), #selector(showPlayer)))
+        menu.addItem(item(uiText("Play / Pause"), #selector(playPause)))
+        menu.addItem(item(uiText("Stop"), #selector(stop)))
+        menu.addItem(.separator())
+        menu.addItem(withTitle: uiText("Quit Radio Dial"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        return menu
     }
 
     private func item(_ title: String, _ action: Selector, _ key: String = "") -> NSMenuItem {
@@ -1076,7 +1122,7 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
         })
     }
     @objc private func showPlayer() { window?.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
-    @objc private func showAbout() { showPlayer(); dial?.pane = .about }
+    @objc private func showAbout() { aboutWindow.show() }
     @objc private func checkForUpdates() { showPlayer(); updates.check() }
 
     @objc private func showGettingStarted() {
@@ -1086,7 +1132,7 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
             let tutorial = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                                     styleMask: [.titled, .closable],
                                     backing: .buffered, defer: false)
-            tutorial.title = "Getting Started"
+            tutorial.title = uiText("Getting Started")
             tutorial.identifier = NSUserInterfaceItemIdentifier("radio-dial-getting-started")
             tutorial.appearance = NSAppearance(named: .darkAqua)
             tutorial.isReleasedWhenClosed = false
@@ -1108,7 +1154,6 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
     private func startTutorial() {
         guard let dial else { return }
         dial.pane = nil
-        dial.mini = false
         dial.section = .radio
         dial.gettingStartedStep = .stations
         gettingStartedWindow?.close()
@@ -1158,7 +1203,7 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
             let settings = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 830, height: height),
                                     styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                                     backing: .buffered, defer: false)
-            settings.title = "Radio Dial Settings"
+            settings.title = uiText("Radio Dial Settings")
             settings.titleVisibility = .hidden
             settings.titlebarAppearsTransparent = true
             settings.titlebarSeparatorStyle = .none
@@ -1168,7 +1213,8 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
             settings.contentView = NSHostingView(rootView: RadioDialSettings(
                 dial: dial,
                 startTutorial: { [weak self] in self?.showGettingStarted() },
-                finishTutorial: { [weak self] in self?.endTutorial() }))
+                finishTutorial: { [weak self] in self?.endTutorial() },
+                languageChanged: { [weak self] in self?.refreshInterfaceLanguage() }))
             settings.contentMinSize = NSSize(width: 700, height: 400)
             settings.center()
             settingsWindow = settings
@@ -1197,11 +1243,11 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
     @objc private func mute() { dial?.toggleMute() }
     @objc private func playPause() { dial?.togglePlayback() }
     @objc private func stop() {
+        VIRadioController.shared.flashStopFeedback()
         VIRadioController.shared.stopOnDemand()
         dial?.stop()
     }
     @objc private func record() { showPlayer(); dial?.toggleRecording() }
-    @objc private func mini() { showPlayer(); dial?.mini.toggle() }
 
     func applicationWillTerminate(_ notification: Notification) {
         VIRadioController.shared.vehicleControls.releaseCaffeine()

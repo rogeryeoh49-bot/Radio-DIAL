@@ -282,7 +282,7 @@ struct OnDemandEdgeHandleView: View {
         .frame(width: OnDemandEdgeHandle.size.width, height: OnDemandEdgeHandle.size.height,
                alignment: handle.leftEdge ? .leading : .trailing)
         .contentShape(Rectangle())
-        .accessibilityLabel("Expand Mini Player")
+        .accessibilityLabel(uiText("Expand Mini Player"))
         .accessibilityValue(handle.status.rawValue.capitalized)
     }
 

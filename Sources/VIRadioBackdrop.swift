@@ -46,10 +46,11 @@ import SwiftUI
 struct VIRadioBackdropPreview: NSViewRepresentable {
     var strength: Double
     var darkness: Double
+    var title: String
 
     func makeNSView(context: Context) -> VIRadioBackdrop {
         let foreground = NSView()
-        let title = NSTextField(labelWithString: "VI RADIO · LIVE PREVIEW")
+        let title = NSTextField(labelWithString: title)
         title.font = .systemFont(ofSize: 13, weight: .semibold)
         title.textColor = .white
         title.translatesAutoresizingMaskIntoConstraints = false

@@ -2,6 +2,7 @@ import AudioToolbox
 import CoreAudio
 import Darwin
 import Foundation
+import IOKit
 import IOKit.ps
 
 struct VehicleHUDMonitor {
@@ -95,6 +96,23 @@ struct VehicleHUDMonitor {
         let smoothed = smoothedMemory.map { $0 + 0.25 * (value - $0) } ?? value
         smoothedMemory = smoothed
         return smoothed
+    }
+
+    static func graphicsLoad() -> Double? {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator)
+                == KERN_SUCCESS else { return nil }
+        defer { IOObjectRelease(iterator) }
+        var busiest: Double?
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            defer { IOObjectRelease(service) }
+            let stats = IORegistryEntryCreateCFProperty(service, "PerformanceStatistics" as CFString,
+                                                        kCFAllocatorDefault, 0)?.takeRetainedValue() as? [String: Any]
+            guard let value = stats?["Device Utilization %"] as? Double,
+                  value.isFinite, (0...100).contains(value) else { continue }
+            busiest = max(busiest ?? value, value)
+        }
+        return busiest
     }
 
     static func fuel() -> Fuel {

@@ -231,6 +231,7 @@
   {
     "id": "thrillbilly-mud-club-radio",
     "name": "Thrillbilly Mud Club Radio",
+    "nameZH": "嗨土泥地俱乐部",
     "logoFilename": "thrillbilly-mud-club-radio.png",
     "sources": [
       {

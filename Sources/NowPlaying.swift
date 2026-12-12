@@ -40,7 +40,10 @@ final class NowPlaying {
         }) { dial, _ in
             if dial.playback != .stopped || dial.source != nil { dial.togglePlayback() }
         }
-        register(commands.stopCommand, video: { vi, _ in vi.turnOff() }) { dial, _ in dial.stop() }
+        register(commands.stopCommand, video: { vi, _ in vi.flashStopFeedback(); vi.turnOff() }) { dial, _ in
+            VIRadioController.shared.flashStopFeedback()
+            dial.stop()
+        }
         register(commands.changePlaybackPositionCommand, video: { vi, position in
             if let position, vi.dial?.prefs.viOnDemandShowsSystemProgress == true {
                 vi.youtube.send(.seek, position: position)
@@ -138,8 +141,8 @@ final class NowPlaying {
         loadArtwork(vi.onDemandLogos[index])
         loadVideoArtwork(track.map { VideoArtworkKey(stationID: station.id, track: $0) })
         var metadata: [String: Any] = [
-            MPMediaItemPropertyTitle: track?.title ?? station.name,
-            MPMediaItemPropertyAlbumTitle: station.name,
+            MPMediaItemPropertyTitle: track?.title ?? uiText(station.name),
+            MPMediaItemPropertyAlbumTitle: uiText(station.name),
             MPNowPlayingInfoPropertyIsLiveStream: !showsProgress,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
             MPNowPlayingInfoPropertyPlaybackRate: state == .playing ? 1.0 : 0.0

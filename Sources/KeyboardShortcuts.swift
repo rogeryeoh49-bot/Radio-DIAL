@@ -22,7 +22,7 @@ struct VIShortcut: Codable, Equatable {
 
 // These bindings apply only in Radio Dial; VI radio has its own global shortcut.
 enum AppShortcutAction: String, CaseIterable, Identifiable {
-    case playPause, stop, record, volumeUp, volumeDown, mute, mini
+    case playPause, stop, record, volumeUp, volumeDown, mute
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -32,7 +32,6 @@ enum AppShortcutAction: String, CaseIterable, Identifiable {
         case .volumeUp: return "Volume Up"
         case .volumeDown: return "Volume Down"
         case .mute: return "Mute / Unmute"
-        case .mini: return "Mini Player"
         }
     }
     var defaultKey: VIShortcut {
@@ -43,7 +42,6 @@ enum AppShortcutAction: String, CaseIterable, Identifiable {
         case .volumeUp: return VIShortcut(keyCode: 126, modifiers: UInt32(cmdKey), label: "⌘↑")
         case .volumeDown: return VIShortcut(keyCode: 125, modifiers: UInt32(cmdKey), label: "⌘↓")
         case .mute: return VIShortcut(keyCode: 46, modifiers: UInt32(cmdKey | shiftKey), label: "⇧⌘M")
-        case .mini: return VIShortcut(keyCode: 34, modifiers: UInt32(cmdKey | shiftKey), label: "⇧⌘I")
         }
     }
     func binding(in overrides: [String: VIShortcut]?) -> VIShortcut { overrides?[rawValue] ?? defaultKey }

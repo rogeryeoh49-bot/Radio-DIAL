@@ -16,10 +16,10 @@ struct PanelBody: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack {
-                Text(heading).font(.title2.bold())
+                Text(uiText(heading)).font(.title2.bold())
                 Spacer()
                 Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").font(.title3) }
-                    .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("Close")
+                    .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel(uiText("Close"))
             }
             switch pane {
             case .capture: capture
@@ -31,7 +31,6 @@ struct PanelBody: View {
             case .theme: themes
             case .playlist: playlists
             case .presets: presets
-            case .about: about
             case .stream: stream
             case .custom: custom
             }
@@ -49,7 +48,6 @@ struct PanelBody: View {
         case .theme: return "Themes"
         case .playlist: return "Playlists"
         case .presets: return "Equalizer presets"
-        case .about: return "About Radio Dial"
         case .stream: return "Stream monitor"
         case .custom: return "Open a stream"
         }
@@ -57,18 +55,18 @@ struct PanelBody: View {
 
     private var capture: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(dial.source?.title ?? "").foregroundStyle(.secondary)
+            Text(dial.source?.interfaceTitle ?? "").foregroundStyle(.secondary)
             RecordingFields(dial: dial)
             HStack {
                 Spacer()
-                Button("Start Recording") { dial.startRecording(); dismiss() }.buttonStyle(.borderedProminent)
+                Button(uiText("Start Recording")) { dial.startRecording(); dismiss() }.buttonStyle(.borderedProminent)
             }
         }
     }
 
     private var sleep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Stop playback after a set time.").foregroundStyle(.secondary)
+            Text(uiText("Stop playback after a set time.")).foregroundStyle(.secondary)
             HStack {
                 ForEach([15, 30, 45, 60, 90, 120], id: \.self) { value in
                     Button("\(value) min") { minutes = value }
@@ -78,9 +76,9 @@ struct PanelBody: View {
             if let end = dial.sleepEnd {
                 Text("Stops at \(end.formatted(date: .omitted, time: .shortened)) · \(dial.sleepRemaining) remaining")
                     .foregroundStyle(.secondary)
-                Button("Cancel Active Timer") { dial.sleep(minutes: 0) }
+                Button(uiText("Cancel Active Timer")) { dial.sleep(minutes: 0) }
             }
-            Button("Start Timer") { dial.sleep(minutes: minutes); dismiss() }.buttonStyle(.borderedProminent)
+            Button(uiText("Start Timer")) { dial.sleep(minutes: minutes); dismiss() }.buttonStyle(.borderedProminent)
         }
     }
 
@@ -90,19 +88,19 @@ struct PanelBody: View {
                 HStack(alignment: .top, spacing: 14) {
                     Artwork(url: dial.art, icon: "radio", palette: DialPalette(dial.prefs.theme)).frame(width: 78, height: 78)
                     VStack(alignment: .leading, spacing: 7) {
-                        Text(source.title).font(.headline)
+                        Text(source.interfaceTitle).font(.headline)
                         Text([source.country, source.codec, source.bitrate > 0 ? "\(source.bitrate) kbps" : "", source.tags].filter { !$0.isEmpty }.joined(separator: "  •  "))
                             .foregroundStyle(.secondary).textSelection(.enabled)
                         Text(source.url.absoluteString).font(.caption.monospaced()).textSelection(.enabled)
                         if source.isRadio, UUID(uuidString: source.id) != nil { Text("\(source.votes) directory votes").font(.caption) }
                         HStack {
                             if let website = source.website { Link("Website", destination: website) }
-                            if !source.url.isFileURL && !source.isSelfRadio { Button("Test Stream") { dial.test(source) } }
-                            if source.isRadio, UUID(uuidString: source.id) != nil { Button("Vote") { dial.vote(source) } }
+                            if !source.url.isFileURL && !source.isSelfRadio { Button(uiText("Test Stream")) { dial.test(source) } }
+                            if source.isRadio, UUID(uuidString: source.id) != nil { Button(uiText("Vote")) { dial.vote(source) } }
                         }
                     }
                 }
-            } else { Text("Choose a station or episode first.").foregroundStyle(.secondary) }
+            } else { Text(uiText("Choose a station or episode first.")).foregroundStyle(.secondary) }
             Text(dial.status).foregroundStyle(.secondary).font(.caption)
         }
     }
@@ -142,11 +140,11 @@ struct PanelBody: View {
 
     private var playlists: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Import radio streams into Favorites, or export your radio favorites as a playlist.").foregroundStyle(.secondary)
+            Text(uiText("Import radio streams into Favorites, or export your radio favorites as a playlist.")).foregroundStyle(.secondary)
             HStack {
-                Button("Import M3U / PLS…") { dial.importList() }
-                Button("Export M3U…") { dial.exportList("m3u") }
-                Button("Export PLS…") { dial.exportList("pls") }
+                Button(uiText("Import M3U / PLS…")) { dial.importList() }
+                Button(uiText("Export M3U…")) { dial.exportList("m3u") }
+                Button(uiText("Export PLS…")) { dial.exportList("pls") }
             }
             Text(dial.status).font(.caption).foregroundStyle(.secondary)
         }
@@ -154,68 +152,50 @@ struct PanelBody: View {
 
     private var presets: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Picker("Load preset", selection: Binding(get: { dial.prefs.preset }, set: { dial.applyPreset($0) })) {
+            Picker(uiText("Load preset"), selection: Binding(get: { dial.prefs.preset }, set: { dial.applyPreset($0) })) {
                 ForEach(dial.eqPresetNames, id: \.self) { Text($0).tag($0) }
             }
             HStack {
-                TextField("New preset name", text: $title)
-                Button("Save Current EQ") {
+                TextField(uiText("New preset name"), text: $title)
+                Button(uiText("Save Current EQ")) {
                     let label = title.trimmingCharacters(in: .whitespacesAndNewlines)
                     dial.prefs.customEQ[label] = dial.prefs.eq
                     dial.prefs.preset = label
                     title = ""
                 }.disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || title == "Custom" || DialState.presets[title] != nil)
                 if dial.prefs.customEQ[dial.prefs.preset] != nil {
-                    Button("Delete") {
+                    Button(uiText("Delete")) {
                         dial.prefs.customEQ.removeValue(forKey: dial.prefs.preset)
                         dial.prefs.preset = "Custom"
                     }
                 }
             }
-            Text("Turn on EQ, then drag the Low, Mid, or High knob to adjust the sound. Double-click a knob to reset it.").font(.caption).foregroundStyle(.secondary)
+            Text(uiText("Turn on EQ, then drag the Low, Mid, or High knob to adjust the sound. Double-click a knob to reset it.")).font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private var stream: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(dial.source?.title ?? "No stream selected").font(.headline)
-            LabeledContent("Status", value: dial.status)
-            LabeledContent("Codec", value: dial.source?.codec.nonempty ?? "Unknown")
-            LabeledContent("Advertised bitrate", value: dial.source.map { $0.bitrate > 0 ? "\($0.bitrate) kbps" : "Unknown" } ?? "Unknown")
-            LabeledContent("Time to first audio", value: dial.streamLatency.map { String(format: "%.2fs", $0) } ?? "—")
-            LabeledContent("Playback position", value: timeLabel(dial.elapsed))
-            LabeledContent("Buffer profile", value: dial.prefs.profile)
-            if let source = dial.source, !source.url.isFileURL { Button("Test Stream") { dial.test(source) } }
+            Text(dial.source?.interfaceTitle ?? "No stream selected").font(.headline)
+            LabeledContent(uiText("Status"), value: uiText(dial.status))
+            LabeledContent(uiText("Codec"), value: dial.source?.codec.nonempty ?? "Unknown")
+            LabeledContent(uiText("Advertised bitrate"), value: dial.source.map { $0.bitrate > 0 ? "\($0.bitrate) kbps" : "Unknown" } ?? "Unknown")
+            LabeledContent(uiText("Time to first audio"), value: dial.streamLatency.map { String(format: "%.2fs", $0) } ?? "—")
+            LabeledContent(uiText("Playback position"), value: timeLabel(dial.elapsed))
+            LabeledContent(uiText("Buffer profile"), value: dial.prefs.profile)
+            if let source = dial.source, !source.url.isFileURL { Button(uiText("Test Stream")) { dial.test(source) } }
         }
     }
 
     private var custom: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TextField("Stream URL", text: $address)
-            TextField("Name (optional)", text: $title)
-            Button("Play Stream") { dial.openStream(address, name: title); dismiss() }
+            TextField(uiText("Stream URL"), text: $address)
+            TextField(uiText("Name (optional)"), text: $title)
+            Button(uiText("Play Stream")) { dial.openStream(address, name: title); dismiss() }
                 .buttonStyle(.borderedProminent).disabled(Catalog.webURL(address) == nil)
         }
     }
 
-    private var about: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Radio Dial \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")").font(.headline)
-            HStack(spacing: 4) {
-                Text("By")
-                Link("Roger Yeoh", destination: URL(string: "https://github.com/rogeryeoh49-bot")!)
-            }
-            Text("An independent internet radio and podcast player for macOS.")
-            HStack {
-                Link("Project on GitHub", destination: URL(string: "https://github.com/rogeryeoh49-bot/Radio-DIAL")!)
-                Link("Radio Browser", destination: URL(string: "https://www.radio-browser.info")!)
-                Link("LRCLIB", destination: URL(string: "https://lrclib.net")!)
-                Link("FFmpeg", destination: URL(string: "https://ffmpeg.org")!)
-            }
-            Text(AudioTools.ffmpeg.map { "Decoder: \($0.path)" } ?? DialError.missingDecoder.localizedDescription)
-                .font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
-        }
-    }
 }
 
 private struct RecordingFields: View {
@@ -223,25 +203,25 @@ private struct RecordingFields: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack {
-                Picker("Format", selection: $dial.prefs.capture.format) {
+                Picker(uiText("Format"), selection: $dial.prefs.capture.format) {
                     ForEach(["mp3", "wav", "flac", "ogg"], id: \.self) { Text($0.uppercased()) }
                 }
                 if ["mp3", "ogg"].contains(dial.prefs.capture.format) {
-                    Picker("Bitrate", selection: $dial.prefs.capture.bitrate) {
+                    Picker(uiText("Bitrate"), selection: $dial.prefs.capture.bitrate) {
                         ForEach([96, 128, 160, 192, 256, 320], id: \.self) { Text("\($0) kbps").tag($0) }
                     }
                 }
             }
-            Toggle("Split into files when the song title changes", isOn: $dial.prefs.capture.split)
+            Toggle(uiText("Split into files when the song title changes"), isOn: $dial.prefs.capture.split)
             HStack {
-                TextField("Filename prefix", text: $dial.prefs.capture.prefix)
-                TextField("Artist tag", text: $dial.prefs.capture.artist)
-                TextField("Album tag", text: $dial.prefs.capture.album)
+                TextField(uiText("Filename prefix"), text: $dial.prefs.capture.prefix)
+                TextField(uiText("Artist tag"), text: $dial.prefs.capture.artist)
+                TextField(uiText("Album tag"), text: $dial.prefs.capture.album)
             }
             HStack {
                 Text(dial.prefs.capture.folder.path).font(.caption.monospaced()).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 Spacer()
-                Button("Choose Folder…") { dial.chooseFolder() }
+                Button(uiText("Choose Folder…")) { dial.chooseFolder() }
             }
         }
     }
@@ -266,7 +246,7 @@ private struct ScheduleEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
-            Text("Radio Dial needs to be running when a task is due.").font(.caption).foregroundStyle(.secondary)
+            Text(uiText("Radio Dial needs to be running when a task is due.")).font(.caption).foregroundStyle(.secondary)
             ScrollView {
                 VStack(spacing: 5) {
                     ForEach(dial.prefs.actions.filter { $0.mode == mode }) { item in
@@ -282,29 +262,29 @@ private struct ScheduleEditor: View {
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button("Edit") { edit(item) }
+                            Button(uiText("Edit")) { edit(item) }
                             Button(role: .destructive) {
                                 dial.prefs.actions.removeAll { $0.id == item.id }
                                 if editing == item.id { reset() }
-                            } label: { Image(systemName: "trash") }.help("Delete scheduled task")
+                            } label: { Image(systemName: "trash") }.help(uiText("Delete scheduled task"))
                         }
                         .padding(6)
                     }
                     if !dial.prefs.actions.contains(where: { $0.mode == mode }) {
-                        Text("No scheduled tasks.").foregroundStyle(.secondary).padding(9)
+                        Text(uiText("No scheduled tasks.")).foregroundStyle(.secondary).padding(9)
                     }
                 }
             }.frame(maxHeight: 145)
             Divider()
-            TextField("Name", text: $name)
-            Picker("Station", selection: $station) {
-                Text("Select a station").tag("")
-                ForEach(candidates) { Text($0.title).tag($0.id) }
+            TextField(uiText("Name"), text: $name)
+            Picker(uiText("Station"), selection: $station) {
+                Text(uiText("Select a station")).tag("")
+                ForEach(candidates) { Text($0.interfaceTitle).tag($0.id) }
             }
             HStack {
                 DatePicker("Starts", selection: $date, displayedComponents: [.date, .hourAndMinute])
-                Picker("Repeat", selection: $rule) {
-                    ForEach(TimedAction.Repeat.allCases, id: \.self) { Text($0.rawValue) }
+                Picker(uiText("Repeat"), selection: $rule) {
+                    ForEach(TimedAction.Repeat.allCases, id: \.self) { Text(uiText($0.rawValue)) }
                 }
             }
             if rule == .custom {
@@ -321,7 +301,7 @@ private struct ScheduleEditor: View {
                 DisclosureGroup("Recording format and folder") { RecordingFields(dial: dial).padding(.top, 8) }
             }
             HStack {
-                if editing != nil { Button("Cancel Edit") { reset() } }
+                if editing != nil { Button(uiText("Cancel Edit")) { reset() } }
                 Spacer()
                 Button(editing == nil ? "Add" : "Save Changes") { save() }
                     .buttonStyle(.borderedProminent).disabled(station.isEmpty || (rule == .custom && days.isEmpty))
@@ -373,15 +353,15 @@ private struct LyricsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
             HStack {
-                TextField("Artist and song title", text: $query).onSubmit { dial.findLyrics(query) }
-                Button("Find Lyrics") { dial.findLyrics(query) }.buttonStyle(.borderedProminent)
+                TextField(uiText("Artist and song title"), text: $query).onSubmit { dial.findLyrics(query) }
+                Button(uiText("Find Lyrics")) { dial.findLyrics(query) }.buttonStyle(.borderedProminent)
                 Button(dial.finding ? "Identifying…" : "Identify") { dial.identify() }.disabled(dial.finding)
-                    .help("Send a short sample of the playing stream for song identification.")
+                    .help(uiText("Send a short sample of the playing stream for song identification."))
             }
             if let result = dial.lyrics { Text("\(result.trackName)  ·  \(result.artistName)").font(.headline) }
             if !dial.lyricStatus.isEmpty { Text(dial.lyricStatus).foregroundStyle(.secondary) }
             if dial.lyrics == nil && dial.lyricStatus.isEmpty {
-                Text("Search by title, or identify the song playing on the current station.").foregroundStyle(.secondary)
+                Text(uiText("Search by title, or identify the song playing on the current station.")).foregroundStyle(.secondary)
             }
             ScrollViewReader { proxy in
                 ScrollView {
@@ -408,7 +388,7 @@ private struct LyricsView: View {
                 if !lines.isEmpty { Stepper("Lyric offset: \(Int(shift))s", value: $shift, in: -120...120) }
                 Spacer()
                 if let text = dial.lyrics?.plainLyrics ?? dial.lyrics?.syncedLyrics {
-                    Button("Copy Lyrics") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
+                    Button(uiText("Copy Lyrics")) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
                 }
             }
         }
@@ -446,7 +426,7 @@ private struct ThemePicker: View {
                     ReceiverThemePreview().frame(width: 176, height: 82)
                     VStack(alignment: .leading, spacing: 5) {
                         Text(RadioReceiverStyle.name).font(.headline)
-                        Text("Now featuring US AM & FM stations")
+                        Text(uiText("Now featuring US AM & FM stations"))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -469,7 +449,7 @@ private struct ThemePicker: View {
                     CoverFlowThemePreview().frame(width: 176, height: 82)
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Cover Flow").font(.headline)
-                        Text("A tribute to iPod").font(.caption).foregroundStyle(.secondary)
+                        Text(uiText("A tribute to iPod")).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     if dial.prefs.theme == "Cover Flow" {
@@ -481,7 +461,7 @@ private struct ThemePicker: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Cover Flow, A tribute to iPod")
+            .accessibilityLabel(uiText("Cover Flow, A tribute to iPod"))
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 9) {
                 ForEach(DialPalette.themes, id: \.self) { name in
@@ -490,7 +470,7 @@ private struct ThemePicker: View {
                         HStack(spacing: 10) {
                             PaletteThemePreview(palette: palette).frame(width: 90, height: 56)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(name).font(.subheadline.weight(.semibold))
+                                Text(uiText(name)).font(.subheadline.weight(.semibold))
                                 Text(palette.light ? "Light" : "Dark").font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
@@ -517,7 +497,7 @@ private struct ThemePicker: View {
                         }
                     }.frame(width: 176, height: 55).background(.black.opacity(0.8))
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("VI Radio").font(.headline)
+                        Text(uiText("VI Radio")).font(.headline)
                         Text("Open with \(shortcut)").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -541,6 +521,111 @@ private struct ThemePicker: View {
                                     (light ? Color.black.opacity(0.11) : Color.white.opacity(0.10)),
                                   lineWidth: selected ? 1.5 : 1)
             }
+    }
+}
+
+private struct PlayerAppearancePicker: View {
+    @ObservedObject var dial: DialState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(uiText("Appearance"))
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+
+            themeOption("Cover Flow") {
+                GeometryReader { geometry in
+                    HStack(spacing: 16) {
+                        CoverFlowThemePreview()
+                            .frame(width: geometry.size.width * 0.43, height: 94)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("Cover Flow").font(.title3.weight(.semibold))
+                            Text(uiText("A tribute to iPod"))
+                                .font(.caption).foregroundStyle(.secondary)
+                            Text(uiText("Recommended"))
+                                .font(.caption2.weight(.medium))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(.quaternary, in: Capsule())
+                                .foregroundStyle(.secondary)
+                                .padding(.top, 2)
+                        }
+                        Spacer(minLength: 0)
+                        selectionMark("Cover Flow")
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(height: 116)
+            }
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
+                ForEach(DialPalette.themes, id: \.self) { name in
+                    let palette = DialPalette(name)
+                    themeOption(name) {
+                        HStack(spacing: 10) {
+                            PaletteThemePreview(palette: palette)
+                                .frame(width: 90, height: 50)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(uiText(name))
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                Text(uiText(palette.light ? "Light" : "Dark"))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            selectionMark(name)
+                        }
+                        .padding(.horizontal, 10)
+                        .frame(height: 70)
+                    }
+                }
+            }
+
+            themeOption(RadioReceiverStyle.name) {
+                HStack(spacing: 14) {
+                    ReceiverThemePreview()
+                        .frame(width: 152, height: 64)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(RadioReceiverStyle.name).font(.headline)
+                        Text(uiText("Now featuring US AM & FM stations"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    selectionMark(RadioReceiverStyle.name)
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 86)
+            }
+        }
+    }
+
+    private func themeOption(_ name: String, @ViewBuilder label: () -> some View) -> some View {
+        let selected = dial.prefs.theme == name
+        return Button {
+            dial.prefs.theme = name
+        } label: {
+            label()
+                .frame(maxWidth: .infinity)
+                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(selected ? Color.accentColor : Color(nsColor: .separatorColor).opacity(0.45),
+                                      lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+                .contentShape(.rect(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func selectionMark(_ name: String) -> some View {
+        Image(systemName: "checkmark.circle.fill")
+            .foregroundStyle(Color.accentColor)
+            .frame(width: 16)
+            .opacity(dial.prefs.theme == name ? 1 : 0)
+            .accessibilityHidden(true)
     }
 }
 
@@ -618,23 +703,21 @@ struct RadioDialSettings: View {
     @ObservedObject var dial: DialState
     let startTutorial: () -> Void
     let finishTutorial: () -> Void
+    let languageChanged: () -> Void
+    @State private var interfaceLanguage = InterfaceLanguage.shared.selection
     @State private var category: Category? = .general
     @State private var detail: DialState.Pane?
-    @State private var secret = ""
     @State private var loginMessage = ""
-    @State private var integrationMessage = ""
     @State private var launching = SMAppService.mainApp.status == .enabled
-    @State private var automaticUpdates = false
 
     private enum Category: String, CaseIterable {
         case general = "General"
         case player = "Player"
         case selfRadio = "Self Radio"
-        case network = "Network"
-        case integrations = "Integrations"
-        case privacy = "Privacy"
-        case shortcuts = "Shortcuts"
         case viRadio = "VI Radio"
+        case network = "Network"
+        case shortcuts = "Shortcuts"
+        case privacy = "Privacy"
 
         var tint: Color {
             switch self {
@@ -642,10 +725,21 @@ struct RadioDialSettings: View {
             case .player: .pink
             case .selfRadio: .purple
             case .network: .blue
-            case .integrations: .indigo
             case .privacy: .teal
             case .shortcuts: .orange
             case .viRadio: .purple
+            }
+        }
+
+        var sidebarTint: Color {
+            switch self {
+            case .general: .blue
+            case .player: .red
+            case .selfRadio: .pink
+            case .viRadio: .indigo
+            case .network: .cyan
+            case .shortcuts: .orange
+            case .privacy: .green
             }
         }
 
@@ -655,7 +749,6 @@ struct RadioDialSettings: View {
             case .player: "play.rectangle"
             case .selfRadio: "speaker.wave.2"
             case .network: "network"
-            case .integrations: "link"
             case .privacy: "hand.raised"
             case .shortcuts: "keyboard"
             case .viRadio: "radio"
@@ -669,16 +762,16 @@ struct RadioDialSettings: View {
             List(selection: $category) {
                 ForEach(Category.allCases, id: \.self) { item in
                     Label {
-                        Text(item.rawValue)
+                        Text(uiText(item.rawValue))
                     } icon: {
-                        categoryIcon(item, size: 22)
+                        categoryIcon(item, size: 22, background: item.sidebarTint.gradient)
                     }
                     .padding(.vertical, 3)
                     .tag(item)
                 }
             }
             .listStyle(.sidebar)
-            .accessibilityLabel("Settings categories")
+            .accessibilityLabel(uiText("Settings categories"))
             .frame(width: 202)
             .background {
                 Rectangle().fill(.regularMaterial)
@@ -688,8 +781,8 @@ struct RadioDialSettings: View {
                 .ignoresSafeArea(.container, edges: .top)
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
-                    categoryIcon(selected, size: 26)
-                    Text(selected.rawValue)
+                    categoryIcon(selected, size: 26, background: selected.tint.gradient)
+                    Text(uiText(selected.rawValue))
                         .font(.title2.weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
@@ -704,10 +797,9 @@ struct RadioDialSettings: View {
                         case .player: player
                         case .selfRadio: selfRadio
                         case .network: network
-                        case .integrations: integrations
                         case .privacy: privacy
                         case .shortcuts:
-                            settingsGroup("Application Shortcuts") { ShortcutSettings(dial: dial) }
+                            settingsGroup(uiText("Application Shortcuts")) { ShortcutSettings(dial: dial) }
                         case .viRadio: VIRadioSettings(dial: dial)
                         }
                     }
@@ -730,14 +822,18 @@ struct RadioDialSettings: View {
                 .frame(width: 460)
         }
         .background { SettingsInitialFocus() }
+        .onChange(of: interfaceLanguage) { _, selection in
+            InterfaceLanguage.shared.selection = selection
+            languageChanged()
+        }
         .onChange(of: dial.gettingStartedStep, initial: true) { _, step in
             if step == .selfRadio { category = .selfRadio }
         }
     }
 
-    private func categoryIcon(_ item: Category, size: CGFloat) -> some View {
+    private func categoryIcon(_ item: Category, size: CGFloat, background: some ShapeStyle) -> some View {
         RoundedRectangle(cornerRadius: size * 0.27)
-            .fill(item.tint.gradient)
+            .fill(background)
             .overlay {
                 Image(systemName: item.symbol)
                     .font(.system(size: size * 0.53, weight: .semibold))
@@ -752,11 +848,13 @@ struct RadioDialSettings: View {
                       Catalog.Country(name: "UK", iso_3166_1: "GB"),
                       Catalog.Country(name: "France", iso_3166_1: "FR")]
         let codes = Set(pinned.map(\.id))
-        var countries = pinned + dial.countries.filter { !codes.contains($0.id) }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        var countries = pinned + dial.countries.filter { !codes.contains($0.id) }.sorted(by: interfaceCountryOrder)
         if let saved = dial.prefs.defaultRadioCountry, !saved.isEmpty,
            !countries.contains(where: { $0.id == saved }) {
             countries.append(Catalog.Country(name: saved, iso_3166_1: saved))
+        }
+        if InterfaceLanguage.isChinese {
+            return pinned + countries.dropFirst(pinned.count).sorted(by: interfaceCountryOrder)
         }
         return countries
     }
@@ -767,9 +865,9 @@ struct RadioDialSettings: View {
 
     private var general: some View {
         Group {
-            settingsGroup("Startup") {
-                RadioDialSettingsToggle("Resume last source on launch", isOn: $dial.prefs.resumeOnLaunch)
-                RadioDialSettingsToggle("Open at login", isOn: $launching)
+            settingsGroup(uiText("Startup")) {
+                RadioDialSettingsToggle(uiText("Resume last source on launch"), isOn: $dial.prefs.resumeOnLaunch)
+                RadioDialSettingsToggle(uiText("Open at login"), isOn: $launching)
                     .onChange(of: launching) { _, enabled in
                         do {
                             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
@@ -779,16 +877,21 @@ struct RadioDialSettings: View {
                     Text(loginMessage).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            settingsGroup("App") {
-                RadioDialSettingsToggle("Show player in the menu bar", isOn: $dial.prefs.keepInMenuBar)
-                RadioDialSettingsToggle("Automatically download and install updates", isOn: $automaticUpdates)
-                    .onAppear { automaticUpdates = UpdateController.shared.automaticallyInstallsUpdates }
-                    .onChange(of: automaticUpdates) { _, enabled in
-                        UpdateController.shared.automaticallyInstallsUpdates = enabled
+            settingsGroup(uiText("App")) {
+                RadioDialSettingsRow(uiText("Language")) {
+                    Picker(uiText("Language"), selection: $interfaceLanguage) {
+                        Text(uiText("System Language")).tag("")
+                        Text("简体中文").tag("zh-Hans")
+                        Text("English").tag("en")
                     }
-                RadioDialSettingsRow("Getting Started") {
-                    Button("Open…", action: startTutorial)
-                        .accessibilityLabel("Open Getting Started")
+                    .labelsHidden()
+                }
+                RadioDialSettingsToggle(uiText("Show player in the menu bar"), isOn: $dial.prefs.keepInMenuBar)
+                RadioDialSettingsToggle(uiText("Automatically download and install updates"), isOn: .constant(true))
+                    .disabled(true)
+                RadioDialSettingsRow(uiText("Getting Started")) {
+                    Button(uiText("Open…"), action: startTutorial)
+                        .accessibilityLabel(uiText("Open Getting Started"))
                         .disabled(dial.gettingStartedStep != nil)
                 }
             }
@@ -796,12 +899,12 @@ struct RadioDialSettings: View {
     }
 
     private var selfRadio: some View {
-        settingsGroup("Music apps and detection") {
+        settingsGroup(uiText("Music apps and detection")) {
             if dial.gettingStartedStep == .selfRadio {
-                GettingStartedHint(step: .selfRadio, text: "Choose a music app for Self Radio. Automatic switching is optional.",
+                GettingStartedHint(step: .selfRadio, text: uiText("Choose a music app for Self Radio. Automatic switching is optional."),
                                    advance: finishTutorial)
             }
-            RadioDialSettingsPicker("Default music app", selection: Binding(
+            RadioDialSettingsPicker(uiText("Default music app"), selection: Binding(
                 get: { dial.prefs.selfRadioMusicApp ?? .music },
                 set: { dial.prefs.selfRadioMusicApp = $0 })) {
                 ForEach(SelfRadioMusicApp.allCases, id: \.self) { app in
@@ -809,21 +912,21 @@ struct RadioDialSettings: View {
                 }
             }
             .gettingStartedHighlight(dial.gettingStartedStep == .selfRadio)
-            RadioDialSettingsToggle("Automatically switch to Self Radio",
-                                    detail: "Uses System Audio Recording permission.", isOn: Binding(
+            RadioDialSettingsToggle(uiText("Automatically switch to Self Radio"),
+                                    detail: uiText("Uses System Audio Recording permission."), isOn: Binding(
                 get: { dial.prefs.selfRadioEnabled ?? false },
                 set: { dial.prefs.selfRadioEnabled = $0; dial.configureSelfRadio() }))
-            RadioDialSettingsToggle("Read song information",
-                                    detail: "Reads playing and paused tracks from Music and Spotify using Automation access.", isOn: Binding(
+            RadioDialSettingsToggle(uiText("Read song information"),
+                                    detail: uiText("Reads playing and paused tracks from Music and Spotify using Automation access."), isOn: Binding(
                 get: { dial.prefs.selfRadioMetadata ?? false },
                 set: { dial.prefs.selfRadioMetadata = $0; dial.configureSelfRadio() }))
-            Text(dial.selfRadio.active ? dial.selfRadio.displayStatus : dial.selfRadio.status).font(.caption).foregroundStyle(.secondary)
+            Text(uiText(dial.selfRadio.active ? dial.selfRadio.displayStatus : dial.selfRadio.status)).font(.caption).foregroundStyle(.secondary)
             if !dial.selfRadio.metadataStatus.isEmpty {
-                Text(dial.selfRadio.metadataStatus).font(.caption).foregroundStyle(.secondary)
+                Text(uiText(dial.selfRadio.metadataStatus)).font(.caption).foregroundStyle(.secondary)
             }
             HStack {
-                Button("Retry detection") { dial.selfRadio.retry() }.disabled(dial.prefs.selfRadioEnabled != true)
-                Button("Privacy Settings") {
+                Button(uiText("Retry detection")) { dial.selfRadio.retry() }.disabled(dial.prefs.selfRadioEnabled != true)
+                Button(uiText("Privacy Settings")) {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture")!)
                 }
             }
@@ -832,136 +935,95 @@ struct RadioDialSettings: View {
 
     private var privacy: some View {
         Group {
-            settingsGroup("Usage Statistics") {
+            settingsGroup(uiText("Usage Statistics")) {
                 usageStatistics
             }
-            settingsGroup("Music Recognition") {
-                RadioDialSettingsToggle("Identify music automatically",
-                                        detail: "Sends a short audio sample to identify tracks when details or artwork are missing.",
-                                        isOn: $dial.prefs.automaticRecognition)
+            settingsGroup(uiText("Music Recognition")) {
+                RadioDialSettingsToggle(uiText("Identify music automatically"),
+                                        detail: uiText("Sends a short audio sample to identify tracks when details or artwork are missing."),
+                                        isOn: .constant(true))
+                    .disabled(true)
             }
         }
     }
 
     private var usageStatistics: some View {
-        let chinese = Locale.preferredLanguages.first?.hasPrefix("zh") == true
+        let chinese = InterfaceLanguage.isChinese
         return RadioDialSettingsToggle(
             chinese ? "分享使用统计" : "Share Usage Statistics",
             detail: chinese
                 ? "使用随机安装标识和 App 版本统计启动、在线状态和首次成功播放。"
                 : "Shares a random installation ID and app version to count launches, online activity and first successful playback.",
-            isOn: Binding(get: { dial.prefs.shareUsageStatistics == true },
-                          set: { dial.prefs.shareUsageStatistics = $0 }))
+            isOn: .constant(true))
+            .disabled(true)
     }
 
     private var player: some View {
         Group {
-            settingsGroup("Appearance") {
-                ThemePicker(dial: dial) { VIRadioController.shared.show() }
-            }
-            settingsGroup("Audio") {
-                RadioDialSettingsRow("Balance") {
-                    HStack {
-                        Slider(value: Binding(get: { dial.prefs.balance }, set: { dial.setBalance($0) }), in: -100...100)
-                            .accessibilityLabel("Balance")
-                            .frame(maxWidth: 160)
-                        Button("Center") { dial.setBalance(0) }
-                    }
-                }
-                RadioDialSettingsRow("Equalizer Presets") {
-                    Button("Open…") { detail = .presets }
-                        .accessibilityLabel("Open Equalizer Presets")
-                }
-            }
-            settingsGroup("Radio and Podcasts") {
-                RadioDialSettingsPicker("Default station country", selection: Binding(
+            playerVIRadioEntry
+            settingsGroup(uiText("Radio and Podcasts")) {
+                RadioDialSettingsPicker(uiText("Default station country"), selection: Binding(
                     get: { dial.prefs.defaultRadioCountry ?? "" },
                     set: { dial.prefs.defaultRadioCountry = $0.isEmpty ? nil : $0 }
                 )) {
-                    Text("All Countries").tag("")
+                    if !InterfaceLanguage.isChinese { Text(uiText("All Countries")).tag("") }
                     ForEach(settingsCountries) { country in
-                        Text(country.name).tag(country.id)
+                        Text(interfaceCountryName(country.name, code: country.id)).tag(country.id)
                     }
+                    if InterfaceLanguage.isChinese { Text(uiText("All Countries")).tag("") }
                 }
-                RadioDialSettingsRow("Podcast store", detail: "Two-letter country code") {
+                RadioDialSettingsRow(uiText("Podcast store"), detail: uiText("Two-letter country code")) {
                     TextField("US", text: $dial.prefs.podcastCountry)
-                        .accessibilityLabel("Podcast store country code")
+                        .accessibilityLabel(uiText("Podcast store country code"))
                         .frame(width: 64)
                 }
             }
+            PlayerAppearancePicker(dial: dial)
         }
+    }
+
+    private var playerVIRadioEntry: some View {
+        let binding = dial.prefs.viShortcut ?? VIShortcut()
+        let shortcut = binding.sameKey(as: VIShortcut()) ? "⌥ Q" : binding.label
+        return Button {
+            VIRadioController.shared.show()
+        } label: {
+            HStack(spacing: 10) {
+                Text(uiText("open VI Radio")).font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(shortcut).font(.system(.subheadline, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                Image(systemName: "arrow.up.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 42)
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
+            .contentShape(.rect(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
     }
 
     private var network: some View {
         Group {
-            settingsGroup("Stream Connection") {
-                RadioDialSettingsPicker("Stream buffer", selection: $dial.prefs.profile) {
+            settingsGroup(uiText("Stream Connection")) {
+                RadioDialSettingsPicker(uiText("Stream buffer"), selection: $dial.prefs.profile) {
                     ForEach(["Low latency", "Balanced", "Stable"], id: \.self) { Text($0) }
                 }
-                RadioDialSettingsRow("HTTP proxy") {
+                RadioDialSettingsRow(uiText("HTTP proxy")) {
                     TextField("http://127.0.0.1:8080", text: $dial.prefs.proxy)
-                        .accessibilityLabel("HTTP proxy")
+                        .accessibilityLabel(uiText("HTTP proxy"))
                         .frame(maxWidth: 220)
                 }
-                Text("Applies to new stream connections. Directory and podcast search use macOS network settings.")
+                Text(uiText("Applies to new stream connections. Directory and podcast search use macOS network settings."))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            settingsGroup("Diagnostics") {
-                RadioDialSettingsRow("Stream Monitor") {
-                    Button("Open…") { detail = .stream }
-                        .accessibilityLabel("Open Stream Monitor")
+            settingsGroup(uiText("Diagnostics")) {
+                RadioDialSettingsRow(uiText("Stream Monitor")) {
+                    Button(uiText("Open…")) { detail = .stream }
+                        .accessibilityLabel(uiText("Open Stream Monitor"))
                 }
-            }
-        }
-    }
-
-    private var integrations: some View {
-        Group {
-            settingsGroup("Last.fm") {
-                RadioDialSettingsRow("API key") {
-                    TextField("API key", text: $dial.prefs.lastFMKey).frame(maxWidth: 220)
-                }
-                RadioDialSettingsRow("Shared secret") {
-                    SecureField("Shared secret", text: $secret).frame(maxWidth: 220)
-                }
-                HStack {
-                    Button("Authorize Last.fm") {
-                        Task {
-                            do {
-                                try await dial.links.beginAuth(key: dial.prefs.lastFMKey, secret: secret)
-                                secret = ""
-                                integrationMessage = "Approve access in your browser, then click Complete Authorization."
-                            } catch { integrationMessage = error.localizedDescription }
-                        }
-                    }.disabled(dial.prefs.lastFMKey.isEmpty || secret.isEmpty)
-                    Button("Complete Authorization") {
-                        Task {
-                            do {
-                                dial.prefs.lastFMUser = try await dial.links.finishAuth(key: dial.prefs.lastFMKey)
-                                dial.prefs.lastFMEnabled = true
-                                integrationMessage = "Connected as \(dial.prefs.lastFMUser)"
-                            } catch { integrationMessage = error.localizedDescription }
-                        }
-                    }
-                }
-                if !dial.prefs.lastFMUser.isEmpty {
-                    RadioDialSettingsToggle("Scrobble as \(dial.prefs.lastFMUser)", isOn: $dial.prefs.lastFMEnabled)
-                    Button("Disconnect Last.fm") {
-                        dial.links.disconnect()
-                        dial.prefs.lastFMEnabled = false
-                        dial.prefs.lastFMUser = ""
-                    }
-                }
-                if !integrationMessage.isEmpty {
-                    Text(integrationMessage).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            settingsGroup("Discord") {
-                RadioDialSettingsRow("Application ID") {
-                    TextField("Application ID", text: $dial.prefs.discordID).frame(maxWidth: 220)
-                }
-                Text("Rich Presence requires the Discord desktop app and your application ID.")
-                    .font(.caption).foregroundStyle(.secondary)
             }
         }
     }

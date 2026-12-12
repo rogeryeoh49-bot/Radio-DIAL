@@ -100,14 +100,14 @@ struct RadioReceiver<Country: View, Tools: View>: View {
                         .monospacedDigit()
                         .foregroundStyle(RadioReceiverStyle.amber)
                         .lineLimit(1).minimumScaleFactor(0.65)
-                        .accessibilityLabel("FM frequency")
+                        .accessibilityLabel(uiText("FM frequency"))
                         .accessibilityValue(displayedFrequency.map { "\(band == .fm ? $0.formatted(.number.precision(.fractionLength(1))) : String(Int($0))) \(band == .fm ? "megahertz" : "kilohertz")" } ?? "Unavailable")
                 }
                 .frame(width: 174, alignment: .leading)
                 Rectangle().fill(.white.opacity(0.14)).frame(width: 1, height: 78)
                 VStack(alignment: .leading, spacing: 7) {
                     label("NOW TUNED", illuminated: true)
-                    Text(dial.source?.isSelfRadio == true ? "SELF RADIO" : displayedStation?.callsign ?? "—")
+                    Text(dial.source?.isSelfRadio == true ? uiText("SELF RADIO") : displayedStation?.callsign ?? "—")
                         .font(.system(size: 23, weight: .semibold)).lineLimit(2)
                         .foregroundStyle(RadioReceiverStyle.dialText)
                     Text(displaySubtitle)
@@ -201,7 +201,7 @@ struct RadioReceiver<Country: View, Tools: View>: View {
             ReceiverTuningInput(drag: selectFrequency, scroll: { scrollStations($0, haptic: true) })
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Station tuning scale")
+        .accessibilityLabel(uiText("Station tuning scale"))
         .accessibilityValue(displayedStation?.callsign ?? "No station")
         .accessibilityHint("Drag across the scale or scroll to tune")
         .accessibilityAdjustableAction { direction in
@@ -238,7 +238,7 @@ struct RadioReceiver<Country: View, Tools: View>: View {
                 .buttonStyle(.plain)
                 .frame(width: 42, height: 42)
                 .modifier(ReceiverKeyFace(active: true))
-                .help("Switch AM / FM")
+                .help(uiText("Switch AM / FM"))
             }
             Divider().frame(height: 60).padding(.top, 13)
             VStack(spacing: 11) {
@@ -261,8 +261,8 @@ struct RadioReceiver<Country: View, Tools: View>: View {
                         .buttonStyle(.plain)
                         .disabled(station == nil)
                         .opacity(source == nil ? 0.52 : 1)
-                        .help(source?.title ?? "Add a station to Favorites to fill this preset")
-                        .accessibilityLabel("Preset \(number), \(source?.title ?? "Empty")")
+                        .help(source?.interfaceTitle ?? "Add a station to Favorites to fill this preset")
+                        .accessibilityLabel("Preset \(number), \(source?.interfaceTitle ?? "Empty")")
                     }
                 }
             }
@@ -286,7 +286,7 @@ struct RadioReceiver<Country: View, Tools: View>: View {
                     dial.setVolume((volumeStart ?? dial.prefs.volume) + movement)
                 }.onEnded { _ in volumeStart = nil })
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Volume")
+                .accessibilityLabel(uiText("Volume"))
                 .accessibilityValue("\(Int(dial.prefs.volume)) percent")
                 .accessibilityAdjustableAction { direction in
                     switch direction {
@@ -319,7 +319,7 @@ struct RadioReceiver<Country: View, Tools: View>: View {
 
     private var footer: some View {
         HStack {
-            Text("FR–01  /  INTERNET RADIO")
+            Text(uiText("FR–01  /  INTERNET RADIO"))
             Spacer()
             Text(dial.status).lineLimit(1).help(dial.status)
         }
@@ -370,7 +370,7 @@ struct RadioReceiver<Country: View, Tools: View>: View {
         .menuStyle(.borderlessButton).menuIndicator(.hidden)
         .frame(width: 110, height: 42)
         .modifier(ReceiverKeyFace(active: true))
-        .help("Choose radio market: " + market.label)
+        .help(uiText("Choose radio market: ") + market.label)
         }
     }
 
@@ -619,7 +619,7 @@ private struct ReceiverGrille: View {
             .clipShape(.rect(cornerRadius: 6))
             .accessibilityHidden(true)
             ReceiverRule()
-            Text("DYNAMIC SPEAKER").font(.custom("Barlow-Regular", size: 8)).tracking(2.4)
+            Text(uiText("DYNAMIC SPEAKER")).font(.custom("Barlow-Regular", size: 8)).tracking(2.4)
                 .lineLimit(1).minimumScaleFactor(0.65)
         }
         .padding(10)
