@@ -103,6 +103,8 @@ Hold **⌥Q** to open. Use **← / →** for stations, **↑ / ↓** for categor
 
 ## Global availability
 
+Live radio availability can vary by station and network. If a station fails to play, try another station to determine whether the issue is isolated to a single stream.
+
 VI Radio's ON DEMAND currently uses YouTube as an audio source, which may not be directly accessible in some regions.
 
 I am reaching out to content creators in different regions and exploring support for additional audio sources, with the goal of making Radio DIAL accessible to radio lovers and GTA fans everywhere.
