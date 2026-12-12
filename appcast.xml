@@ -6,6 +6,25 @@
         <description>Radio Dial releases</description>
         <language>en</language>
         <item>
+            <title>2.4.2</title>
+            <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.2</link>
+            <pubDate>Sat, 12 Dec 2026 23:46:30 +0800</pubDate>
+            <sparkle:version>34</sparkle:version>
+            <sparkle:shortVersionString>2.4.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:criticalUpdate sparkle:version="34"/>
+            <description><![CDATA[<h2>Radio Dial 2.4.2</h2>
+<ul>
+<li>Self Radio takes priority at launch when it detects music already playing. VI Radio follows the active Self Radio station.</li>
+<li>Self Radio responds faster to play and pause and refreshes track details sooner.</li>
+<li>Self Radio keeps the current cover through a brief pause and resume and avoids labeling shared WebKit processes as the wrong app.</li>
+<li>Cover Flow has slightly larger covers in windowed mode, scales up on entry to full screen and scales down on exit. After five seconds of playback focus, the neighboring covers and backdrop darken further.</li>
+<li>Player settings place Radio and Podcasts above Appearance and update the VI Radio button in English and Simplified Chinese.</li>
+<li>Improved the dark On Demand Dock icon at small sizes.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.4.2/Radio-Dial-macOS.zip" length="37869120" type="application/octet-stream" sparkle:edSignature="GKgcAe1poWKH0ywwIhgJn52ihT+fdU0R5Fix0j8PXK6V8294adT3aeeRKOHMPhuXdOLSAM3VeQ8JcGTqcZasCw=="/>
+        </item>
+        <item>
             <title>2.4.0 — First Complete Release</title>
             <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.0</link>
             <sparkle:version>32</sparkle:version>
