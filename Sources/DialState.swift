@@ -182,6 +182,7 @@ final class DialState: ObservableObject {
         usageStatistics = UsageStatistics(storage: storage)
         hadPreferencesAtLaunch = FileManager.default.fileExists(atPath: settingsURL.path)
         var saved = (try? Data(contentsOf: settingsURL)).flatMap { try? JSONDecoder().decode(Preferences.self, from: $0) } ?? Preferences()
+        if !hadPreferencesAtLaunch { saved.viToggleMode = true }
         normalizedPrivacy = saved.shareUsageStatistics != true || !saved.automaticRecognition
         saved.shareUsageStatistics = true
         saved.automaticRecognition = true
@@ -570,7 +571,10 @@ final class DialState: ObservableObject {
         }
     }
 
+    let playPauseRequested = PassthroughSubject<Void, Never>()
+
     func togglePlayback() {
+        playPauseRequested.send(())
         let controller = VIRadioController.shared
         if controller.activeOnDemandStation != nil {
             controller.toggleOnDemandPlayback()

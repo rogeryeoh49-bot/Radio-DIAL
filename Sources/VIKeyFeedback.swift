@@ -1,13 +1,18 @@
 import SwiftUI
 
 struct VIKeyPressStyle: ButtonStyle {
+    var preservesFocus = false
     @Environment(\.controlActiveState) private var activeState
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let label = configuration.label
             .environment(\.viMousePressed, configuration.isPressed && activeState != .inactive)
-            .focusable(false)
-            .focusEffectDisabled()
+        if preservesFocus {
+            label.opacity(isEnabled ? 1 : 0.5)
+        } else {
+            label.focusable(false).focusEffectDisabled()
+        }
     }
 }
 
@@ -24,13 +29,15 @@ extension EnvironmentValues {
 
 struct VIKeyFeedback<Content: View>: View {
     var keyboardPressed = false
+    var restingInk = Color.black
+    var pressedInk = Color(rgb: 0xE5E5E5)
     @ViewBuilder var content: (Color) -> Content
     @Environment(\.viMousePressed) private var mousePressed
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let pressed = keyboardPressed || mousePressed
-        content(pressed ? Color(rgb: 0xE5E5E5) : .black)
+        content(pressed ? pressedInk : restingInk)
             .scaleEffect(pressed ? 0.88 : 1)
             .animation(reduceMotion ? nil : .easeOut(duration: pressed ? 0.06 : 0.10), value: pressed)
     }

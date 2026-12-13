@@ -11,6 +11,7 @@ struct OnDemandTheme: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var logo: NSImage?
     @State private var songDetails: SongDetails?
+    @State private var previewPosition: Double?
 
     private struct SongKey: Equatable {
         let stationID: String
@@ -24,7 +25,15 @@ struct OnDemandTheme: View {
     }
 
     private var songKey: SongKey? { player.currentTrack.map { SongKey(stationID: station.id, track: $0) } }
-    private var activeSongDetails: SongDetails? { songDetails?.key == songKey ? songDetails : nil }
+    private var displayedTrack: GTARadioTrack? {
+        guard let previewPosition else { return player.currentTrack }
+        return player.tracks?.track(at: previewPosition)
+    }
+
+    private var activeSongDetails: SongDetails? {
+        guard displayedTrack == player.currentTrack, songDetails?.key == songKey else { return nil }
+        return songDetails
+    }
 
     private let pink = Color(red: 0.99, green: 0.62, blue: 0.80)
     private let muted = Color(red: 0.76, green: 0.68, blue: 0.78)
@@ -35,7 +44,7 @@ struct OnDemandTheme: View {
             VStack(spacing: compact ? 6 : 24) {
                 header
                 feature(compact: compact, width: geometry.size.width)
-                OnDemandTimeline(player: player, accent: pink, muted: muted)
+                OnDemandTimeline(player: player, accent: pink, muted: muted, preview: $previewPosition)
                     .id(station.id)
                 transport(compact: compact)
             }
@@ -50,7 +59,9 @@ struct OnDemandTheme: View {
             LinearGradient(colors: [Color(red: 0.065, green: 0.034, blue: 0.09),
                                     Color(red: 0.12, green: 0.054, blue: 0.14)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
+                .continueBackgroundIntoTitlebar()
         }
+        .onChange(of: station.id) { _, _ in previewPosition = nil }
         .task(id: station.id) {
             logo = controller.onDemandArtworkURL(for: station).flatMap(NSImage.init(contentsOf:))
         }
@@ -130,7 +141,7 @@ struct OnDemandTheme: View {
 
     private func trackInformation(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: compact ? 2 : 8) {
-            if let track = player.currentTrack {
+            if let track = displayedTrack {
                 HStack(spacing: 7) {
                     if activeSongDetails?.cover != nil, let logo {
                         Image(nsImage: logo)
@@ -235,8 +246,9 @@ private struct OnDemandTimeline: View {
     let player: GTARadioYouTubePlayer
     let accent: Color
     let muted: Color
+    @Binding var preview: Double?
     @State private var timeline: GTARadioYouTubePlayer.Timeline?
-    @State private var preview: Double?
+    @GestureState private var dragging = false
 
     private var position: Double { preview ?? timeline?.position ?? 0 }
     private var progress: Double { timeline.map { position / $0.duration } ?? 0 }
@@ -275,7 +287,15 @@ private struct OnDemandTimeline: View {
                 }
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0)
-                    .onChanged { preview = seekPosition($0.location.x, width: geometry.size.width) }
+                    .updating($dragging) { _, dragging, _ in dragging = true }
+                    .onChanged {
+                        let target = seekPosition($0.location.x, width: geometry.size.width)
+                        if let target, let track = player.tracks?.track(at: target),
+                           track != player.tracks?.track(at: position) {
+                            StationHaptics.selection(favorite: false)
+                        }
+                        preview = target
+                    }
                     .onEnded {
                         if let target = seekPosition($0.location.x, width: geometry.size.width) {
                             player.send(.seek, position: target)
@@ -308,6 +328,9 @@ private struct OnDemandTimeline: View {
             .monospacedDigit()
         }
         .font(.custom("BarlowCondensed-SemiBold", size: 13))
+        .onChange(of: dragging) { _, dragging in
+            if !dragging { preview = nil }
+        }
         .onAppear { timeline = player.timeline }
         .onReceive(player.timelineChanged) { timeline = player.timeline }
     }

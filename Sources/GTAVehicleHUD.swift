@@ -31,9 +31,11 @@ enum VIRadioPanelColor {
 }
 
 struct VIRadioPanelGlass: View {
+    var tint = Color(rgb: 0x827F77)
+
     var body: some View {
         HUDGlass()
-            .overlay(Color(rgb: 0x827F77).opacity(0.28))
+            .overlay(tint.opacity(0.28))
             .accessibilityHidden(true)
     }
 }
@@ -60,6 +62,7 @@ struct GTAVehicleHUD: View {
     let select: (Int) -> Void
     let width: CGFloat
     var outputRoutingChanged: () -> Void = {}
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var monitor = VehicleHUDMonitor()
     @State private var didWarmDiagnostics = false
@@ -75,10 +78,23 @@ struct GTAVehicleHUD: View {
     private var scale: CGFloat { width / 390 }
     private var page: Int { ((position % 3) + 3) % 3 }
     private var caffeineActive: Bool { vehicleControls.states[.caffeine] == .on }
-    private var informationBodyHeight: CGFloat { caffeineActive ? 117 : 83 }
-    // Four rows add one more pair of rows and gaps compared with the two-row information panel.
-    private let soundBodyHeight: CGFloat = 151
-    private var panelHeight: CGFloat { [64 + informationBodyHeight, 249, 64 + soundBodyHeight][page] * scale }
+    private let headerHeight: CGFloat = 54
+    private let contentInset: CGFloat = 12
+    private let informationRowHeight: CGFloat = 29
+    private let soundRowHeight: CGFloat = 34
+    private let meterLabelHeight: CGFloat = 23
+    private let meterSpacing: CGFloat = 12
+    private let tickHeight: CGFloat = 12
+    private var informationBodyHeight: CGFloat {
+        caffeineActive ? 3 * informationRowHeight + 34 : 2 * informationRowHeight + 25
+    }
+    private var diagnosticsBodyHeight: CGFloat {
+        4 * (meterLabelHeight + 4 + tickHeight) + 3 * meterSpacing + 22
+    }
+    private var soundBodyHeight: CGFloat { 4 * soundRowHeight + 16 }
+    private var panelHeight: CGFloat {
+        (headerHeight + [informationBodyHeight, diagnosticsBodyHeight, soundBodyHeight][page]) * scale
+    }
     private let labels = ["Vehicle Information", "Vehicle Condition", "Sound System"]
     private let white = Color(rgb: 0xEEEEEE)
     private let red = Color(rgb: 0xF16B6B)
@@ -174,31 +190,41 @@ struct GTAVehicleHUD: View {
 
     private func font(_ size: CGFloat) -> Font { .custom("BarlowCondensed-SemiBold", size: size * scale) }
 
+    private func chineseFont(_ size: CGFloat, for text: String) -> Font? {
+        guard InterfaceLanguage.isChinese,
+              text.unicodeScalars.contains(where: { (0x3400...0x9FFF).contains($0.value) }) else { return nil }
+        return font(size)
+    }
+
     private func panel(_ subtitle: String, _ title: String, icon: String, height: CGFloat,
                        @ViewBuilder rows: () -> some View) -> some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(subtitle).font(font(20)).foregroundStyle(VIRadioPanelColor.subtitle)
-                Text(title.uppercased()).font(font(27).weight(.bold)).foregroundStyle(.white)
+            VStack(alignment: .leading, spacing: -2 * scale) {
+                Text(subtitle).font(chineseFont(19.5, for: subtitle) ?? font(20)).foregroundStyle(VIRadioPanelColor.subtitle)
+                Text(title.uppercased()).font((chineseFont(24.5, for: title) ?? font(25.5)).weight(.bold)).foregroundStyle(.white)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.65)
-            .padding(.leading, 12 * scale)
+            .padding(.leading, contentInset * scale)
+            .padding(.trailing, 86 * scale)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 64 * scale)
+            .frame(height: headerHeight * scale)
             .background(VIRadioPanelColor.header)
             .overlay {
                 Image(systemName: icon)
                     .font(.system(size: 45 * scale, weight: .medium))
+                    .symbolRenderingMode(.monochrome)
                     .foregroundStyle(Color(rgb: 0x858596).opacity(0.36))
-                    .scaleEffect(2)
-                    .padding(.trailing, 28 * scale)
+                    .scaleEffect(1.6)
+                    .frame(width: 74 * scale, height: headerHeight * scale)
+                    .clipped()
+                    .padding(.trailing, contentInset * scale)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .clipped()
                     .accessibilityHidden(true)
             }
             rows()
-                .padding(.horizontal, 12 * scale)
+                .padding(.horizontal, contentInset * scale)
                 .frame(height: height * scale)
                 .background {
                     VIRadioPanelGlass()
@@ -219,13 +245,17 @@ struct GTAVehicleHUD: View {
         return panel(uiText("iFruit"), title, icon: "apple.logo", height: informationBodyHeight) {
             VStack(spacing: 9 * scale) {
                 row("Ownership", "REGISTERED", icon: "car.fill", iconColor: mint,
-                    iconColumnWidth: informationIconSize)
+                    iconColumnWidth: informationIconSize, localizeStatusSize: true)
+                    .frame(height: informationRowHeight * scale)
                 row(GTARadioStation.usesChinese ? "追踪器" : "Tracker",
                     GTARadioStation.usesChinese ? "高级" : "ADVANCED",
-                    trackerIcon: Self.trackerIcon)
+                    trackerIcon: Self.trackerIcon, localizeStatusSize: true)
+                    .frame(height: informationRowHeight * scale)
                     .overlay(alignment: .top) { informationDivider }
                 if caffeineActive {
-                    row("Caffeine", "ACTIVE", color: mint, icon: "cup.and.saucer.fill", iconColor: mint)
+                    row("Caffeine", "ACTIVE", color: mint, icon: "cup.and.saucer.fill", iconColor: mint,
+                        localizeStatusSize: true)
+                        .frame(height: informationRowHeight * scale)
                         .overlay(alignment: .top) { informationDivider }
                         .transition(.opacity)
                 }
@@ -246,8 +276,9 @@ struct GTAVehicleHUD: View {
         .flatMap(NSImage.init(contentsOf:))
 
     private var diagnostics: some View {
-        panel(uiText("Diagnostics").uppercased(), uiText("Vehicle Condition"), icon: "gauge.with.dots.needle.50percent", height: 185) {
-            VStack(spacing: 7 * scale) {
+        panel(uiText("Diagnostics").uppercased(), uiText("Vehicle Condition"),
+              icon: "gauge.with.dots.needle.50percent", height: diagnosticsBodyHeight) {
+            VStack(spacing: meterSpacing * scale) {
                 switch fuel {
                 case .battery(let value, let isCharging):
                     meter("Fuel Level", value, color: isCharging ? mint : white)
@@ -262,19 +293,32 @@ struct GTAVehicleHUD: View {
     }
 
     private var sound: some View {
-        panel(uiText("Infotainment").uppercased(), uiText("Sound System"), icon: "hifispeaker.fill", height: soundBodyHeight) {
-            VStack(spacing: 9 * scale) {
+        panel(uiText("Infotainment").uppercased(), uiText("Sound System"), icon: "hifispeaker", height: soundBodyHeight) {
+            VStack(spacing: 0) {
                 row("Output", output.name ?? "N/A")
+                    .frame(height: soundRowHeight * scale)
                 row("Volume", percentage(output.muted == true ? 0 : output.volume))
-                    .overlay(alignment: .top) { informationDivider }
+                    .frame(height: soundRowHeight * scale)
+                    .overlay(alignment: .top) { soundDivider }
                 row("Sample Rate", output.rate.map { $0.formatted(.number.locale(Locale(identifier: "en_US")).precision(.fractionLength(0))) + " Hz" } ?? "N/A")
-                    .overlay(alignment: .top) { informationDivider }
+                    .frame(height: soundRowHeight * scale)
+                    .overlay(alignment: .top) { soundDivider }
                 let status = radioStatus
-                row("Radio Status", status.rawValue, color: status.color, icon: status.symbol, iconColor: status.color)
-                    .overlay(alignment: .top) { informationDivider }
+                row("Radio Status", status.rawValue, color: status.color, icon: status.symbol, iconColor: status.color,
+                    symbolSize: 13.5, localizeStatusSize: true)
+                    .frame(height: soundRowHeight * scale)
+                    .overlay(alignment: .top) { soundDivider }
                     .animation(animation, value: status)
             }
         }
+    }
+
+    private var soundDivider: some View {
+        Rectangle()
+            .fill(.white.opacity(0.18))
+            .frame(height: 1 / displayScale)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var radioStatus: VehicleRadioStatus {
@@ -318,13 +362,24 @@ struct GTAVehicleHUD: View {
         return 0xF16B6B
     }
 
+    private func rowText(_ text: String, adjustChineseSize: Bool = true) -> Text {
+        let label = Text(text)
+        guard adjustChineseSize, let chinese = chineseFont(18, for: text) else { return label }
+        return label.font(chinese.weight(.bold))
+    }
+
     private func row(_ label: String, _ value: String, color: Color = .white,
                      icon: String? = nil, iconColor: Color = .white, trackerIcon: NSImage? = nil,
-                     iconColumnWidth: CGFloat? = nil) -> some View {
-        HStack(spacing: 5 * scale) {
-            Text(uiText(label).uppercased()).viOutlined(width: scale).fixedSize()
+                     iconColumnWidth: CGFloat? = nil, symbolSize: CGFloat = 15,
+                     localizeStatusSize: Bool = false) -> some View {
+        let labelText = uiText(label).uppercased()
+        let valueText = uiText(value.uppercased())
+        return HStack(spacing: 5 * scale) {
+            rowText(labelText)
+                .viOutlined(width: scale).fixedSize()
             Spacer(minLength: 8 * scale)
-            Text(uiText(value.uppercased())).monospacedDigit().lineLimit(1).truncationMode(.tail)
+            rowText(valueText, adjustChineseSize: localizeStatusSize)
+                .monospacedDigit().lineLimit(1).truncationMode(.tail)
                 .viOutlined(width: scale, foreground: color)
             if let trackerIcon {
                 Image(nsImage: trackerIcon).resizable().scaledToFit()
@@ -334,25 +389,48 @@ struct GTAVehicleHUD: View {
                     .frame(width: informationIconSize * scale, height: informationIconSize * scale)
                     .accessibilityHidden(true)
             } else if let icon {
-                Image(systemName: icon).font(.system(size: 15 * scale, weight: .bold))
+                Image(systemName: icon).font(.system(size: symbolSize * scale, weight: .bold))
                     .viOutlined(width: scale, foreground: iconColor)
                     .frame(width: iconColumnWidth.map { $0 * scale })
                     .accessibilityHidden(true)
             }
         }
-        .font(font(21).weight(.bold))
+        .font(font(19).weight(.bold))
     }
 
     private func meter(_ label: String, _ value: Double?, color: Color, override: String? = nil,
                        duration: Double = 0.30) -> some View {
         let animation: Animation? = reduceMotion ? nil : .easeInOut(duration: duration)
-        return VStack(spacing: 2 * scale) {
+        let barHeight = 6 * scale
+        let meterHeight = tickHeight * scale
+        return VStack(spacing: 4 * scale) {
             row(label, override ?? percentage(value), color: color)
+                .frame(height: meterLabelHeight * scale)
             GeometryReader { geo in
-                Rectangle().fill(Color(rgb: 0x56544E))
-                Rectangle().fill(color).frame(width: geo.size.width * (value ?? 0) / 100)
+                let fillWidth = geo.size.width * (value ?? 0) / 100
+                let tickWidth = min(2 * scale, geo.size.width)
+                let tickCenter = min(max(fillWidth, tickWidth / 2), geo.size.width - tickWidth / 2)
+
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Color(rgb: 0x56544E))
+                    Rectangle().fill(color).frame(width: fillWidth)
+                }
+                .frame(height: barHeight)
+                .position(x: geo.size.width / 2, y: meterHeight / 2)
+
+                if value != nil {
+                    RoundedRectangle(cornerRadius: 0.5 * scale)
+                        .fill(.white)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 0.5 * scale)
+                                .strokeBorder(.black.opacity(0.7), lineWidth: 0.5 * scale)
+                        }
+                        .frame(width: tickWidth, height: meterHeight)
+                        .position(x: tickCenter, y: meterHeight / 2)
+                        .accessibilityHidden(true)
+                }
             }
-            .frame(height: 6 * scale)
+            .frame(height: meterHeight)
             .animation(animation, value: value)
             .animation(animation, value: color)
         }

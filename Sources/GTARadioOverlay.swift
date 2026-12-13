@@ -1181,12 +1181,18 @@ private struct VIRadioView: View {
     @ObservedObject var dial: DialState
     @ObservedObject var artwork: CoverFlowArtwork
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var lastSelfRadioTrack: ExternalMediaTrack?
     private let guideAccent = Color(rgb: 0xF5BD76)
     @ObservedObject var onDemandArtwork: CoverFlowArtwork
     @ObservedObject var onDemandPlayback: GTARadioPlaybackManager
     let youtube: GTARadioYouTubePlayer
     private var categoryAnimation: Animation? { reduceMotion ? nil : .easeOut(duration: VIRadioController.categoryTransitionDuration) }
     private var stationAnimation: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.27) }
+
+    private var canHoldSelfRadioStatus: Bool {
+        dial.source?.isSelfRadio == true && dial.prefs.selfRadioEnabled == true
+            && onDemandPlayback.activeStationID == nil && dial.selfRadio.track?.isPlaying != false
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -1291,6 +1297,17 @@ private struct VIRadioView: View {
             }
             .foregroundStyle(.white).buttonStyle(VIPlainButtonStyle())
             .focusEffectDisabled()
+        }
+        .onChange(of: dial.selfRadio.track, initial: true) { _, track in
+            if let track, track.isPlaying { lastSelfRadioTrack = track }
+        }
+        .task(id: controller.externalSelfRadioIsPlaying) {
+            guard !controller.externalSelfRadioIsPlaying else { return }
+            do { try await Task.sleep(for: .seconds(8)) } catch { return }
+            lastSelfRadioTrack = nil
+        }
+        .onChange(of: canHoldSelfRadioStatus) { _, canHold in
+            if !canHold { lastSelfRadioTrack = nil }
         }
     }
 
@@ -1429,8 +1446,11 @@ private struct VIRadioView: View {
         switch category {
         case .radio:
             let showingSelfRadio = cursor.index(count: count).map { controller.stations[$0].isSelfRadio } == true
+            let holdingSelfRadioArtwork = canHoldSelfRadioStatus && lastSelfRadioTrack != nil
             let playing = showingSelfRadio && controller.externalSelfRadioIsPlaying
-                || (dial.source?.isSelfRadio == true ? dial.selfRadio.active : dial.playback == .playing)
+                || (dial.source?.isSelfRadio == true
+                    ? dial.selfRadio.active || holdingSelfRadioArtwork
+                    : dial.playback == .playing)
             let handingOffToSelfRadio = dial.source?.isSelfRadio == true
                 && cursor.index(count: count).map { controller.stations[$0].isSelfRadio } == true
                 && dial.waitingForVISelfRadioAudio
@@ -1549,6 +1569,9 @@ private struct VIRadioView: View {
     }
 
     private func radioStationDetails(_ selected: Source) -> some View {
+        let playing = isRadioPlaying(selected.id)
+        let retainedTrack = selected.isSelfRadio && canHoldSelfRadioStatus ? lastSelfRadioTrack : nil
+        let selfRadioTrack = dial.selfRadio.track ?? retainedTrack
         let loading = (selected.id == dial.source?.id && dial.playback == .connecting)
             || (controller.category == .radio && controller.isSwitchingStation && !isRadioPlaying(selected.id))
         return VStack(spacing: 3) {
@@ -1568,21 +1591,21 @@ private struct VIRadioView: View {
                         VIStationLoadingIndicator()
                     }
                 }
-            if isRadioPlaying(selected.id) {
-                let detail = selected.isSelfRadio ? dial.selfRadio.displayDetail
+            if playing || retainedTrack != nil {
+                let detail = selected.isSelfRadio ? selfRadioTrack?.display ?? dial.selfRadio.displayDetail
                     : selected.id == dial.source?.id ? dial.track : ""
                 if !detail.isEmpty {
                     let song = TrackDisplayInfo.parse(detail,
-                        matchedTitle: selected.isSelfRadio ? dial.selfRadio.track?.title : dial.matchedSong?.title,
-                        matchedArtist: selected.isSelfRadio ? dial.selfRadio.track?.artist : dial.matchedSong?.artist)
+                        matchedTitle: selected.isSelfRadio ? selfRadioTrack?.title : dial.matchedSong?.title,
+                        matchedArtist: selected.isSelfRadio ? selfRadioTrack?.artist : dial.matchedSong?.artist)
                     trackDetails(title: song.title, artist: song.artist)
                 } else if !selected.isSelfRadio {
                     Text(uiText("LIVE RADIO"))
                         .font(.custom("BarlowCondensed-SemiBold", size: 21))
                         .viOutlined(foreground: .white.opacity(0.85))
                 }
-                if selected.isSelfRadio, !dial.selfRadio.active || dial.selfRadio.muted || detail.isEmpty {
-                    let status = dial.selfRadio.active ? dial.selfRadio.displayStatus : "Not Playing"
+                if selected.isSelfRadio, playing, dial.selfRadio.muted || detail.isEmpty {
+                    let status = dial.selfRadio.displayStatus
                     Text(uiText(status.uppercased()))
                         .font(.custom("BarlowCondensed-SemiBold", size: detail.isEmpty ? 21 : 14))
                         .viOutlined(foreground: .white.opacity(0.85))

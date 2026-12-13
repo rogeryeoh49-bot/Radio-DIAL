@@ -46,6 +46,9 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
     @State private var scrollPosition: Double?
     @State private var settleTask: Task<Void, Never>?
     @State private var keyHoldTask: Task<Void, Never>?
+    @State private var pressedDirection: Int?
+    @State private var playKeyPressed = false
+    @State private var playFeedbackPulse: UUID?
     @State private var revealTask: Task<Void, Never>?
     @State private var centeringStationID: String?
     @State private var entryStrength: Double?
@@ -57,6 +60,8 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
     @State private var songLinkHovered = false
     @State private var songHoverTask: Task<Void, Never>?
     @State private var highlightedCover: (source: CGImage, image: CGImage)?
+    @State private var lastSelfRadioCover: CGImage?
+    @State private var selfRadioGapExpired = false
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(fullScreenProgress, controlScale) }
@@ -65,6 +70,8 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
             controlScale = newValue.second
         }
     }
+
+    private let pressedControlInk = Color(rgb: 0x909090)
 
     private var fullScreen: Bool { fullScreenProgress > 0 }
     private var stations: [Source] { dial.carouselStations }
@@ -77,19 +84,30 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
         let station = items.indices.contains(index) ? items[index] : nil
         let playingIndex = items.firstIndex { $0.id == dial.source?.id }
         let active = playingIndex != nil && dial.playback != .stopped
+        let selfRadioArtwork = dial.selfRadio.artwork
+        let loadedSelfRadioCover = artwork.image(for: selfRadioArtwork)
+        let showsSelfRadioMetadata = dial.prefs.selfRadioEnabled == true && dial.prefs.selfRadioMetadata == true
+        let usesStableSelfRadioCover = dial.source?.isSelfRadio == true && showsSelfRadioMetadata
+        let selfRadioCover = loadedSelfRadioCover ?? (usesStableSelfRadioCover ? lastSelfRadioCover : nil)
+        let selfRadioIsPaused = usesStableSelfRadioCover && !active && dial.selfRadio.track?.isPlaying == false
+        let holdsSelfRadioFocus = usesStableSelfRadioCover && !active
+            && lastSelfRadioCover != nil && !selfRadioGapExpired
+        let hidesSelfRadioGapStatus = holdsSelfRadioFocus && dial.status == "Not Playing"
+        let visuallyActive = active || holdsSelfRadioFocus
         let focused = active && scrollPosition == nil && previewID == nil
         let paused = active && dial.playback == .paused
         let artworkFocus = playbackFocus(at: position, playingIndex: playingIndex) * playbackPresence
         let focus = artworkFocus * (1 - 0.65 * pauseAppearance)
         let playIconOpacity = focused && (dial.playback == .playing || paused) ? pauseAppearance : 1
-        let dwellStation = focused && dial.playback == .playing && centeringStationID == nil && keyboardEnabled ? dial.source?.id : nil
+        let dwellStation = (focused && dial.playback == .playing || holdsSelfRadioFocus && scrollPosition == nil && previewID == nil)
+            && centeringStationID == nil && keyboardEnabled ? dial.source?.id : nil
         let dwellAmount = settledFocus ? 1.0 : 0.0
         let playingArtwork = active ? dial.art : nil
-        let selfRadioArtwork = dial.selfRadio.artwork
         let trackDetail = station?.isSelfRadio == true ? dial.selfRadio.displayDetail : dial.track
         let playingLogoURL = dial.source?.stationArtwork
-        let playingAlbum = playingArtwork != playingLogoURL ? artwork.image(for: playingArtwork) : nil
-        let highlightSource = supportsHDR && active
+        let playingAlbum = dial.source?.isSelfRadio == true ? selfRadioCover
+            : playingArtwork != playingLogoURL ? artwork.image(for: playingArtwork) : nil
+        let highlightSource = supportsHDR && visuallyActive
             ? playingAlbum ?? artwork.image(for: playingLogoURL).map { CoverFlowArtwork.stationFace(for: $0).image } : nil
         let highlight = highlightedCover.flatMap { $0.source === highlightSource ? $0.image : nil }
 
@@ -126,12 +144,20 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                                 let isCenter = first + entry.offset == index
                                 let turn = min(abs(distance), 1)
                                 let isPlaying = first + entry.offset == playingIndex
+                                let shrinksPausedSelfRadioCover = isPlaying && item.isSelfRadio && selfRadioIsPaused
+                                let coverZoom = if shrinksPausedSelfRadioCover {
+                                    0.0
+                                } else if isPlaying, item.isSelfRadio, usesStableSelfRadioCover, selfRadioCover != nil {
+                                    0.23 * playbackFocus(at: position, playingIndex: playingIndex, includesEntry: false)
+                                } else {
+                                    isPlaying ? (0.13 + 0.10 * dwellAmount) * focus : 0
+                                }
                                 ZStack(alignment: .bottom) {
                                 Button {
                                     activate(item, from: position)
                                 } label: {
                                     FlowCover(fallbackTitle: item.isUSRadio ? item.title : nil, image: artwork.image(for: item.stationArtwork),
-                                              album: item.isSelfRadio ? artwork.image(for: selfRadioArtwork)
+                                              album: item.isSelfRadio ? selfRadioCover
                                                 : isPlaying && playingArtwork != item.stationArtwork ? artwork.image(for: playingArtwork) : nil,
                                               albumOpacity: item.isSelfRadio
                                                 ? playbackFocus(at: position, playingIndex: first + entry.offset, includesEntry: false)
@@ -140,7 +166,7 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                                               highlightOpacity: isPlaying && (dial.playback == .playing || paused) ? artworkFocus * (1 - pauseAppearance) : 0,
                                               dimming: (0.075 + (0.125 + 0.07 * dwellAmount) * focus) * turn,
                                               blackOverlayOpacity: 0.20 * dwellAmount * focus * turn,
-                                              size: size)
+                                              size: size, transitionsAlbum: !item.isSelfRadio)
                                         .anchorPreference(key: CoverTopKey.self, value: .bounds) { isCenter ? $0 : nil }
                                         .contentShape(Rectangle())
                                         .overlay(alignment: .top) {
@@ -159,7 +185,8 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                                 .accessibilityAddTraits(isCenter ? .isSelected : [])
                                 .rotation3DEffect(.degrees(reduceMotion ? 0 : (distance < 0 ? 54 : -54) * turn),
                                                   axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                                .scaleEffect(1 - 0.23 * turn + (isPlaying ? (0.13 + 0.10 * dwellAmount) * focus : 0))
+                                .scaleEffect(1 - 0.23 * turn + coverZoom)
+                                .animation(reduceMotion ? nil : .easeInOut(duration: 0.36), value: shrinksPausedSelfRadioCover)
                                 .offset(x: horizontalOffset(distance, size: size, focus: focus, dwell: dwellAmount))
                                 .onHover { hovering in
                                     if isPlaying && isCenter { setSongCoverHover(hovering) }
@@ -168,7 +195,7 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                                    let url = dial.appleMusicURL,
                                    songCoverHovered || songLinkHovered {
                                     CoverFlowAppleMusicButton(url: url, controlScale: controlScale)
-                                    .offset(y: 47 * controlScale + size * (0.13 + 0.10 * dwellAmount) * focus / 2)
+                                    .offset(y: 47 * controlScale + size * coverZoom / 2)
                                     .onHover { hovering in
                                         songLinkHovered = hovering
                                         setSongCoverHover(hovering)
@@ -190,9 +217,11 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                                 },
                                 play: { if let station { playSelection(station, from: position, focused: focused) } },
                                 hold: { direction in
+                                    pressedDirection = direction
                                     if let direction { beginKeyHold(direction, from: index, items: items) }
                                     else { endKeyHold() }
-                                }
+                                },
+                                playFeedback: { playKeyPressed = $0 }
                             )
                         }
                         .contentShape(Rectangle())
@@ -237,25 +266,33 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                         .opacity(station?.isSelfRadio == true ? 1 : artworkFocus)
                         .accessibilityHidden(trackDetail.isEmpty || (station?.isSelfRadio != true && !focused))
                     HStack(spacing: 25 * controlScale) {
-                        Button { browse(index - 1, items: items) } label: { Image(systemName: "chevron.left") }
+                        Button { browse(index - 1, items: items) } label: {
+                            coverNavigationKey("chevron.left", pressed: pressedDirection == -1)
+                        }
                             .accessibilityLabel(uiText("Previous cover")).disabled(index <= 0)
                         Button {
                             if let station { playSelection(station, from: position, focused: focused) }
                         } label: {
-                            ZStack {
-                                Image(systemName: "pause.fill").opacity(1 - playIconOpacity)
-                                Image(systemName: "play.fill").opacity(playIconOpacity)
+                            VIKeyFeedback(keyboardPressed: playKeyPressed || playFeedbackPulse != nil,
+                                          restingInk: .white, pressedInk: pressedControlInk) { ink in
+                                ZStack {
+                                    Image(systemName: "pause.fill").opacity(1 - playIconOpacity)
+                                    Image(systemName: "play.fill").opacity(playIconOpacity)
+                                }
+                                .font(.system(size: 15 * controlScale, weight: .semibold))
+                                .foregroundStyle(ink)
+                                .frame(width: 42 * controlScale, height: 42 * controlScale)
+                                .background(.white.opacity(0.13), in: Circle())
                             }
-                            .font(.system(size: 15 * controlScale, weight: .semibold))
-                            .frame(width: 42 * controlScale, height: 42 * controlScale)
-                            .background(.white.opacity(0.13), in: Circle())
                         }
                         .accessibilityLabel(focused && dial.playback == .playing ? "Pause" : "Play")
                         .disabled(station == nil)
-                        Button { browse(index + 1, items: items) } label: { Image(systemName: "chevron.right") }
+                        Button { browse(index + 1, items: items) } label: {
+                            coverNavigationKey("chevron.right", pressed: pressedDirection == 1)
+                        }
                             .accessibilityLabel(uiText("Next cover")).disabled(index >= items.count - 1)
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(VIKeyPressStyle(preservesFocus: true))
                     .font(fullScreen ? .system(size: 14 * controlScale, weight: .medium) : nil)
                     .gettingStartedHighlight(dial.gettingStartedStep == .coverFlow)
                     if let source = dial.source, source.isStation, dial.playback != .stopped {
@@ -275,6 +312,8 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                             .font(fullScreen ? .system(size: 11 * controlScale) : .caption)
                             .foregroundStyle(.secondary).lineLimit(1)
                             .padding(.vertical, 3)
+                            .opacity(hidesSelfRadioGapStatus ? 0 : 1)
+                            .accessibilityHidden(hidesSelfRadioGapStatus)
                     }
                 }
                 .padding(.horizontal, 28)
@@ -304,6 +343,7 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                 backdrop(center: 0.12, edge: 0.025).opacity(focus)
                 Color.black.opacity(0.30 * dwellAmount * focus)
             }
+            .continueBackgroundIntoTitlebar()
         }
         .task(id: station?.id) {
             if let station { await frequencyLookup.resolve(station) }
@@ -321,9 +361,13 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
                 pauseAppearance = isPaused ? 1 : 0
             }
         }
-        .onChange(of: active, initial: true) { _, isActive in
+        .onChange(of: visuallyActive, initial: true) { _, isActive in
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.36)) {
                 playbackPresence = isActive ? 1 : 0
+            }
+        }
+        .onChange(of: active, initial: true) { _, isActive in
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.36)) {
                 if isActive, previewID == dial.source?.id { previewID = nil }
             }
         }
@@ -339,8 +383,34 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
         .onChange(of: items) { _, _ in prefetch(items, at: index, playingArtwork: playingArtwork) }
         .onChange(of: playingArtwork) { _, _ in prefetch(items, at: index, playingArtwork: playingArtwork) }
         .onChange(of: selfRadioArtwork) { _, _ in prefetch(items, at: index, playingArtwork: playingArtwork) }
+        .onChange(of: loadedSelfRadioCover.map(ObjectIdentifier.init), initial: true) { _, _ in
+            if showsSelfRadioMetadata, let loadedSelfRadioCover { lastSelfRadioCover = loadedSelfRadioCover }
+        }
+        .task(id: usesStableSelfRadioCover && !active) {
+            selfRadioGapExpired = false
+            guard usesStableSelfRadioCover, !active else { return }
+            // An actual stop can show its status without replacing the last cover.
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            selfRadioGapExpired = true
+        }
+        .onChange(of: usesStableSelfRadioCover) { _, enabled in
+            if !enabled { lastSelfRadioCover = nil }
+        }
+        .onReceive(dial.playPauseRequested) { playFeedbackPulse = UUID() }
+        .onChange(of: selfRadioIsPaused) { _, _ in
+            if usesStableSelfRadioCover { playFeedbackPulse = UUID() }
+        }
+        .task(id: playFeedbackPulse) {
+            guard playFeedbackPulse != nil else { return }
+            do { try await Task.sleep(for: .milliseconds(110)) } catch { return }
+            playFeedbackPulse = nil
+        }
         .onChange(of: keyboardEnabled) { _, enabled in
-            if !enabled { endKeyHold() }
+            if !enabled {
+                pressedDirection = nil
+                playKeyPressed = false
+                endKeyHold()
+            }
         }
         .onChange(of: dial.source?.id) { oldID, id in
             if let id, id == centeringStationID { return }
@@ -383,6 +453,13 @@ struct CoverFlow<Country: View, Library: View, Options: View>: View, Animatable 
         let value = String(title[range]).replacingOccurrences(of: ",", with: ".")
         guard let frequency = Double(value), (87.5...108.0).contains(frequency) else { return nil }
         return value
+    }
+
+    private func coverNavigationKey(_ symbol: String, pressed: Bool) -> some View {
+        VIKeyFeedback(keyboardPressed: pressed, restingInk: .white, pressedInk: pressedControlInk) { ink in
+            Image(systemName: symbol).foregroundStyle(ink)
+        }
+        .contentShape(Rectangle())
     }
 
     private func backdrop(center: Double, edge: Double) -> some View {
@@ -600,12 +677,14 @@ private struct CoverFlowInput: NSViewRepresentable {
     let scroll: (CGFloat, Duration?) -> Void
     let play: () -> Void
     let hold: (Int?) -> Void
+    let playFeedback: (Bool) -> Void
 
     func makeNSView(context: Context) -> Input { Input() }
     func updateNSView(_ view: Input, context: Context) {
         view.scroll = scroll
         view.play = play
         view.hold = hold
+        view.playFeedback = playFeedback
         view.keyboardEnabled = keyboardEnabled
         view.playShortcut = playShortcut
     }
@@ -614,11 +693,13 @@ private struct CoverFlowInput: NSViewRepresentable {
         var scroll: (CGFloat, Duration?) -> Void = { _, _ in }
         var play: () -> Void = {}
         var hold: (Int?) -> Void = { _ in }
+        var playFeedback: (Bool) -> Void = { _ in }
         var keyboardEnabled = true
         var playShortcut = AppShortcutAction.playPause.defaultKey
         private var monitor: Any?
         private var horizontalGesture = false
         private var heldKey: UInt16?
+        private var playFeedbackKey: UInt16?
 
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
@@ -627,6 +708,7 @@ private struct CoverFlowInput: NSViewRepresentable {
             monitor = nil
             horizontalGesture = false
             heldKey = nil
+            playFeedbackKey = nil
             NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: window)
             super.viewWillMove(toWindow: newWindow)
             if let newWindow {
@@ -643,7 +725,16 @@ private struct CoverFlowInput: NSViewRepresentable {
             NotificationCenter.default.removeObserver(self)
         }
 
-        @objc private func windowResigned() { releaseKey() }
+        @objc private func windowResigned() {
+            releaseKey()
+            releasePlayFeedback()
+        }
+
+        private func releasePlayFeedback() {
+            guard playFeedbackKey != nil else { return }
+            playFeedbackKey = nil
+            playFeedback(false)
+        }
 
         private func releaseKey() {
             guard heldKey != nil else { return }
@@ -652,11 +743,16 @@ private struct CoverFlowInput: NSViewRepresentable {
         }
 
         private func handleKey(_ event: NSEvent, window: NSWindow) -> Bool {
+            if event.type == .keyUp && playFeedbackKey == event.keyCode { releasePlayFeedback() }
             guard !VIShortcutRecorder.isRecording else { return false }
-            let isArrow = event.keyCode == 123 || event.keyCode == 124
+            let direction: Int? = switch UInt32(event.keyCode) {
+            case 123, VIShortcut.previous.keyCode: -1
+            case 124, VIShortcut.next.keyCode: 1
+            default: nil
+            }
             let isPlay = UInt32(event.keyCode) == playShortcut.keyCode && VIShortcut.modifiers(from: event) == playShortcut.modifiers
-            guard isArrow || isPlay else { return false }
-            if event.type == .keyUp && isArrow {
+            guard direction != nil || isPlay else { return false }
+            if event.type == .keyUp && direction != nil {
                 guard heldKey == event.keyCode else { return false }
                 releaseKey()
                 return true
@@ -664,14 +760,18 @@ private struct CoverFlowInput: NSViewRepresentable {
             guard keyboardEnabled, window.isKeyWindow, window.attachedSheet == nil,
                   !(window.firstResponder is NSTextView) else { return false }
             if isPlay {
-                if event.type == .keyDown && !event.isARepeat { play() }
+                if event.type == .keyDown && !event.isARepeat {
+                    playFeedbackKey = event.keyCode
+                    playFeedback(true)
+                    play()
+                }
                 return true
             }
             guard event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty else { return false }
             if event.type == .keyDown && !event.isARepeat {
                 releaseKey()
                 heldKey = event.keyCode
-                hold(event.keyCode == 123 ? -1 : 1)
+                hold(direction)
             }
             return true
         }
@@ -730,6 +830,9 @@ private struct FlowCover: View {
     let dimming: Double
     let blackOverlayOpacity: Double
     let size: CGFloat
+    let transitionsAlbum: Bool
+
+    private var albumIdentity: ObjectIdentifier? { transitionsAlbum ? album.map(ObjectIdentifier.init) : nil }
 
     var body: some View {
         let station = image.map { CoverFlowArtwork.stationFace(for: $0) }
@@ -762,8 +865,8 @@ private struct FlowCover: View {
                     .frame(width: size, height: size)
                     .background(Color(white: 0.13))
                     .opacity(albumOpacity)
-                    .id(ObjectIdentifier(album))
-                    .transition(.opacity)
+                    .id(albumIdentity)
+                    .transition(transitionsAlbum ? .opacity : .identity)
             }
             if !isReflection, let highlight {
                 Image(decorative: highlight, scale: 1)
@@ -778,7 +881,7 @@ private struct FlowCover: View {
         }
         .frame(width: size, height: size)
         .brightness(-dimming)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: album.map(ObjectIdentifier.init))
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: albumIdentity)
         .background {
             switch backing {
             case .transparent:

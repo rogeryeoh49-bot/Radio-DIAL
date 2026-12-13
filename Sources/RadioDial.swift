@@ -862,6 +862,17 @@ struct Artwork: View {
     }
 }
 
+extension View {
+    func continueBackgroundIntoTitlebar() -> some View {
+        // Extend the top edge without resizing the backdrop beneath the titlebar.
+        overlay(alignment: .top) {
+            self.scaleEffect(x: 1, y: -1, anchor: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 private struct WindowReader: NSViewRepresentable {
     let receive: (NSWindow) -> Void
     func makeNSView(context: Context) -> Reader {
@@ -915,6 +926,10 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "Radio Dial"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
+        window.styleMask.insert(.fullSizeContentView)
         window.identifier = NSUserInterfaceItemIdentifier("radio-dial-main")
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 840, height: 620)
