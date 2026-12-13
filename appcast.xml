@@ -6,6 +6,23 @@
         <description>Radio Dial releases</description>
         <language>en</language>
         <item>
+            <title>2.4.3</title>
+            <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.3</link>
+            <pubDate>Sun, 13 Dec 2026 11:25:58 +0800</pubDate>
+            <sparkle:version>35</sparkle:version>
+            <sparkle:shortVersionString>2.4.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h2>Radio Dial 2.4.3</h2>
+<ul>
+<li>Refined the three-page vehicle HUD and aligned Simplified Chinese typography with the English layout.</li>
+<li>Extended the main window background through the native title bar.</li>
+<li>Self Radio keeps the cover and track information visible while the next song loads. Confirmed pauses retain their original visual feedback.</li>
+<li>Cover Flow shows press feedback on its playback and browsing controls. The YouTube station timeline previews songs while scrubbing and gives trackpad feedback at track changes.</li>
+<li>For new users, one press of Option+Q opens VI Radio. Hold mode remains available in Settings.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.4.3/Radio-Dial-macOS.zip" length="38103829" type="application/octet-stream" sparkle:edSignature="b9DIFhXA2zeLN7E6gI8qXsyGbMrtIrD9oPOjwVGKcrJzKzLlBRbjAE7V5iVcr4vCpnMSo9EcBIgN54Q2VGoKDg=="/>
+        </item>
+        <item>
             <title>2.4.2</title>
             <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.2</link>
             <pubDate>Sat, 12 Dec 2026 23:46:30 +0800</pubDate>
