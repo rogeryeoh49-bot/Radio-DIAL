@@ -340,7 +340,23 @@ enum Catalog {
         }
         let data = try await request(url("https://itunes.apple.com/search", params))
         try Task.checkCancellation()
-        guard let match = try songMatch(in: data, query: query, bilibili: bilibili) else { return nil }
+        var result = try songMatch(in: data, query: query, bilibili: bilibili)
+        // Search can return the right artist but omit a short or common title.
+        if bilibili, result == nil {
+            struct ArtistResults: Decodable {
+                struct Credit: Decodable { let artistId: Int?; let artistName: String? }
+                let results: [Credit]
+            }
+            let credits = try JSONDecoder().decode(ArtistResults.self, from: data).results
+            if let id = credits.first(where: { $0.artistName?.caseInsensitiveCompare(artist) == .orderedSame })?.artistId {
+                var lookup = ["id": String(id), "entity": "song", "limit": "200"]
+                lookup["country"] = params["country"]
+                let songs = try await request(url("https://itunes.apple.com/lookup", lookup))
+                try Task.checkCancellation()
+                result = try songMatch(in: songs, query: query, bilibili: true)
+            }
+        }
+        guard let match = result else { return nil }
         if songMatches.count >= 256, let evicted = songMatches.keys.first {
             songMatches.removeValue(forKey: evicted)
         }

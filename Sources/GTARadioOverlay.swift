@@ -16,22 +16,31 @@ private final class VIRadioPanel: NSPanel {
     }
 }
 
-private enum VIRadioGuideStep: Int {
-    case browse = 1, confirm, close
+private enum VIRadioGuideStep: Int, CaseIterable {
+    case browse = 1, confirm, vehicle, controls, onDemand, schedule, hud, close
 
-    var title: String {
-        switch self {
-        case .browse: "Browse stations"
-        case .confirm: "Confirm a station"
-        case .close: "Close VI Radio"
+    var copy: (title: String, instruction: String) {
+        if InterfaceLanguage.isChinese {
+            switch self {
+            case .browse: return ("浏览电台", "按 ← 或 →、左右滑动，或点亮起的箭头。")
+            case .confirm: return ("选择电台", "按空格或回车，也可以直接点选电台。")
+            case .vehicle: return ("找到载具控制", "按 ↑ 或点击左上角的「载具」，查看系统控制项。")
+            case .controls: return ("浏览载具功能", "按 ← 或 → 查看亮度、夜览等功能。平时按空格即可操作，练习中不会更改设置。")
+            case .onDemand: return ("切到点播", "从载具页再按一次 ↑，或点击左上角的「点播」。")
+            case .schedule: return ("打开节目表", "点左下角的「节目表」查看曲目。平时点选曲目就能跳到对应时间。")
+            case .hud: return ("切换右下角的 HUD", "按 W 或点右下角的分页圆点，切换设备信息、运行状态和声音系统。")
+            case .close: return ("关闭 VI Radio", "点击「关闭」完成练习。平时这样也会暂停播放。")
+            }
         }
-    }
-
-    var instruction: String {
         switch self {
-        case .browse: "Press ← or →, swipe sideways, or click a highlighted arrow."
-        case .confirm: "Press Space or Return, or click the station you want to play."
-        case .close: "Click Turn Off. In normal use, this also pauses playback."
+        case .browse: return ("Browse stations", "Press ← or →, swipe sideways, or click a highlighted arrow.")
+        case .confirm: return ("Confirm a station", "Press Space or Return, or click the station you want to play.")
+        case .vehicle: return ("Find Vehicle", "Press ↑ or click Vehicle at the top left to find system controls.")
+        case .controls: return ("Explore vehicle controls", "Press ← or → to browse controls like brightness and Night Shift. Space activates a control outside practice.")
+        case .onDemand: return ("Find On Demand", "From Vehicle, press ↑ again or click On Demand at the top left.")
+        case .schedule: return ("Open the schedule", "Click On-Air Schedule at the bottom left. Outside practice, choosing a track jumps to its start.")
+        case .hud: return ("Switch HUD pages", "Press W or click the dots at the bottom right to browse device information, diagnostics and sound.")
+        case .close: return ("Close VI Radio", "Click Turn Off. In normal use, this also pauses playback.")
         }
     }
 }
@@ -82,12 +91,15 @@ private enum VIRadioGuideStep: Int {
     func advanceHUD() {
         guard !isAudioOutputSelected else { return }
         hudPosition += 1
+        if guideStep == .hud { guideStep = .close }
         sound(.radio)
     }
 
     func selectHUDPage(_ index: Int) {
         guard !isAudioOutputSelected else { return }
-        hudPosition = hudPosition(for: index)
+        let next = hudPosition(for: index)
+        if guideStep == .hud, next != hudPosition { guideStep = .close }
+        hudPosition = next
     }
 
     private func hudPosition(for index: Int) -> Int {
@@ -324,6 +336,7 @@ private enum VIRadioGuideStep: Int {
     func restoreShortcut() { if let dial { configure(dial) } }
 
     func keepOpenForProgramSchedule() {
+        if guideStep == .schedule { guideStep = .hud; return }
         if category == .onDemand { cancelPendingStationSelection() }
         holdSession = false
         stopWaitingForHeldKeyRelease()
@@ -763,6 +776,13 @@ private enum VIRadioGuideStep: Int {
     func selectCategory(_ category: VIRadioCategory, schedulePlayback: Bool = true,
                         duringScrollGesture: Bool = false) {
         guard !isClosing, category != self.category else { return }
+        if let step = guideStep {
+            switch (step, category) {
+            case (.vehicle, .vehicle): guideStep = .controls
+            case (.onDemand, .onDemand): guideStep = .schedule
+            default: return
+            }
+        }
         let previousCategory = self.category
         soundedStation = nil
         cancelPendingStationSelection()
@@ -824,6 +844,7 @@ private enum VIRadioGuideStep: Int {
         }
         if let guideStep {
             if category == .radio, guideStep == .browse, amount != 0 { self.guideStep = .confirm }
+            if category == .vehicle, guideStep == .controls, index != previousIndex { self.guideStep = .onDemand }
             return
         }
         if index != previousIndex {
@@ -1035,8 +1056,12 @@ private enum VIRadioGuideStep: Int {
     }
 
     func playProgram(_ track: GTARadioTrack, on station: GTARadioStation, fromMainWindow: Bool = false) {
+        guard guideStep == nil || fromMainWindow else { return }
         let selection = fromMainWindow ? activeOnDemandStation : selectedOnDemandStation
         guard selection?.id == station.id else { return }
+        if let part = track.bilibiliPart {
+            guard video.isBili, BilibiliPartCatalog.parts[station.id] == part else { return }
+        } else if video.isBili, BilibiliPartCatalog.parts[station.id] != nil { return }
         cancelPendingStationSelection()
         if station.sources.contains(where: { $0.type == .youtube }),
            onDemandPlayback.activeStationID != station.id || !onDemandPlayback.wantsToPlay {
@@ -1111,7 +1136,7 @@ private enum VIRadioGuideStep: Int {
             return
         }
         if commit, let guideStep {
-            if guideStep == .confirm { self.guideStep = .close }
+            if guideStep == .confirm { self.guideStep = .vehicle }
             return
         }
         // Commit the settled focus even if the shortcut is released during the delay.
@@ -1327,12 +1352,20 @@ private struct VIRadioView: View {
                                   width: geometry.size.width * 0.225, outputRoutingChanged: {
                             if controller.category == .vehicle { controller.vehicleControls.refreshAudio() }
                         })
+                        .overlay(alignment: .topTrailing) {
+                            if controller.guideStep == .hud {
+                                Capsule().strokeBorder(guideAccent, lineWidth: 2)
+                                    .frame(width: geometry.size.width * 0.062, height: geometry.size.width * 0.02)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                         .padding(.trailing, geometry.size.width * 0.017)
                         .padding(.bottom, geometry.size.height * 0.027)
                 }
             }
             .overlay(alignment: .bottomLeading) {
-                let showsProgramGuide = controller.foregroundVisible && controller.guideStep == nil
+                let showsProgramGuide = controller.foregroundVisible
+                    && (controller.guideStep == nil || controller.guideStep == .schedule || controller.guideStep == .hud)
                     && !controller.categoryMediaSettling
                     && controller.selectedOnDemandStation != nil
                 ZStack(alignment: .bottomLeading) {
@@ -1344,6 +1377,7 @@ private struct VIRadioView: View {
                                                onOpen: controller.keepOpenForProgramSchedule,
                                                onPlayTrack: { controller.playProgram($0, on: station) },
                                                onListHover: { controller.programListHovered = $0 })
+                            .overlay { guideHighlight(.schedule) }
                             .padding(.leading, geometry.size.width * 0.017)
                             .padding(.bottom, geometry.size.height * 0.027)
                             .transition(.opacity)
@@ -1399,7 +1433,7 @@ private struct VIRadioView: View {
         .focusable(false).focusEffectDisabled()
         .accessibilityLabel(uiText(isPrevious ? "Previous station" : "Next station"))
         .disabled(controller.itemCount(in: controller.category) == 0)
-        .overlay { guideHighlight(.browse) }
+        .overlay { guideHighlight(controller.category == .vehicle ? .controls : .browse) }
     }
 
     private var turnOffButton: some View {
@@ -1695,6 +1729,10 @@ private struct VIRadioView: View {
                         .frame(height: rowHeight)
                         .contentShape(Rectangle())
                 }
+                .overlay {
+                    if category == .vehicle { guideHighlight(.vehicle) }
+                    if category == .onDemand { guideHighlight(.onDemand) }
+                }
                 .accessibilityAddTraits(controller.category == category ? .isSelected : [])
             }
         }
@@ -1766,13 +1804,14 @@ private struct VIRadioView: View {
 
     private func guide(_ step: VIRadioGuideStep) -> some View {
         VStack(spacing: 6) {
-            Text("3/4 · VI Radio · Practice \(step.rawValue)/3")
+            Text("3/4 · VI Radio · \(InterfaceLanguage.isChinese ? "练习" : "Practice") \(step.rawValue)/\(VIRadioGuideStep.allCases.count)")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(guideAccent)
-            Text(uiText(step.title))
+            Text(step.copy.title)
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
-            Text(uiText(step.instruction))
+            Text(step.copy.instruction)
+                .frame(maxWidth: 360)
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.84))
                 .multilineTextAlignment(.center)
@@ -2342,13 +2381,23 @@ private struct VIPlainButtonStyle: ButtonStyle {
 }
 
 struct VIVideoSourcePicker: View {
+    static var sourceNote: String {
+        InterfaceLanguage.isChinese
+            ? "哔哩哔哩的电台音源暂不完整，部分电台只有音乐，没有主持人串场。"
+            : "Some Bilibili stations only have music because recordings with the host are not yet available."
+    }
+
     @ObservedObject var dial: DialState
 
     var body: some View {
-        RadioDialSettingsPicker(uiText("VI RADIO Video Source"),
-            selection: Binding(get: { dial.prefs.viVideoSource ?? .youtube }, set: { dial.prefs.viVideoSource = $0 })) {
-            Text("YouTube").tag(VIVideoSource.youtube)
-            Text("Bilibili").tag(VIVideoSource.bilibili)
+        RadioDialSettingsRow(uiText("VI RADIO Video Source"), detail: Self.sourceNote) {
+            Picker(uiText("VI RADIO Video Source"),
+                   selection: Binding(get: { dial.prefs.viVideoSource ?? .youtube }, set: { dial.prefs.viVideoSource = $0 })) {
+                Text("YouTube").tag(VIVideoSource.youtube)
+                Text("Bilibili").tag(VIVideoSource.bilibili)
+            }
+            .labelsHidden()
+            .fixedSize(horizontal: true, vertical: false)
         }
     }
 }

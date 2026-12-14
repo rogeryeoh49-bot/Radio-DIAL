@@ -205,7 +205,7 @@ final class NowPlaying {
         // Use the same main artist and artwork as the ON DEMAND theme.
         let title = key.isBili ? track.titleZH ?? track.title : track.title
         let credit = key.isBili ? track.artistZH ?? track.artist : track.artist
-        let artist = credit.components(separatedBy: " / ").first ?? credit
+        let artist = track.bilibiliPart == nil ? (credit.components(separatedBy: " / ").first ?? credit) : credit
         guard !track.title.isEmpty, !artist.isEmpty else { return }
         videoArtworkLoad = Task { [weak self] in
             guard let match = try? await Catalog.songMatch(title: title, artist: artist, bilibili: key.isBili),

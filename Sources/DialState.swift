@@ -188,6 +188,10 @@ final class DialState: ObservableObject {
         normalizedPrivacy = saved.shareUsageStatistics != true || !saved.automaticRecognition
         saved.shareUsageStatistics = true
         saved.automaticRecognition = true
+        #if RADIO_DIAL_ISOLATED_TEST
+        if saved.selfRadioEnabled == nil { saved.selfRadioEnabled = true }
+        if saved.selfRadioMetadata == nil { saved.selfRadioMetadata = true }
+        #endif
         saved.visualizer = Scope.currentMode(saved.visualizer)
         saved.theme = DialPalette.currentTheme(saved.theme)
         if saved.viPreviousKey?.keyCode == 50, saved.viPreviousKey?.label == "·" { saved.viPreviousKey?.label = "`" }

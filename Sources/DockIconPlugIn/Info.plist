@@ -5,7 +5,7 @@
     <key>CFBundleExecutable</key>
     <string>RadioDialDockIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>org.radiodial.macos.bilibili-dev.DockIcon</string>
+    <string>org.radiodial.macos.DockIcon</string>
     <key>CFBundlePackageType</key>
     <string>BNDL</string>
     <key>NSPrincipalClass</key>

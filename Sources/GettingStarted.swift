@@ -55,6 +55,10 @@ struct GettingStarted: View {
                         sourceButton(.youtube, name: "YouTube", icon: "play.rectangle.fill")
                         sourceButton(.bilibili, name: "Bilibili", icon: "tv")
                     }
+                    Text(VIVideoSourcePicker.sourceNote)
+                        .font(.caption)
+                        .foregroundStyle(VIRadioPanelColor.subtitle)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(spacing: 12) {
                     Label(InterfaceLanguage.isChinese ? "在线电台国家或地区" : "Online radio country or region",

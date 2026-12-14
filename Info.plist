@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Radio-DIAL Bilibili Dev</string>
+	<string>Radio Dial</string>
 	<key>CFBundleExecutable</key>
 	<string>Radio Dial</string>
 	<key>CFBundleIconFile</key>
@@ -13,15 +13,15 @@
 	<key>CFBundleIconName</key>
 	<string>RadioDial</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.radiodial.macos.bilibili-dev</string>
+	<string>org.radiodial.macos</string>
 	<key>CFBundleName</key>
-	<string>Radio-DIAL Bilibili Dev</string>
+	<string>Radio Dial</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.4.3</string>
+	<string>2.4.4</string>
 	<key>CFBundleVersion</key>
-	<string>35</string>
+	<string>36</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.music</string>
 	<key>LSMinimumSystemVersion</key>

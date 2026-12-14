@@ -41,6 +41,20 @@ struct GTARadioTrack: Decodable, Equatable {
     private let originalArtist: String
     let titleZH: String?
     let artistZH: String?
+    private(set) var bilibiliPart: Int?
+    private(set) var end: Int?
+
+    init(part: Int, start: Int, end: Int, title: String, artist: String) {
+        self.start = start
+        self.end = end
+        bilibiliPart = part
+        originalTitle = title
+        originalArtist = artist
+        titleZH = nil
+        artistZH = nil
+    }
+
+    private var isTalkSegment: Bool { bilibiliPart != nil && originalArtist.isEmpty }
 
     var title: String { GTARadioStation.usesChinese ? titleZH ?? originalTitle : originalTitle }
     var artist: String { GTARadioStation.usesChinese ? artistZH ?? originalArtist : originalArtist }
@@ -50,12 +64,13 @@ struct GTARadioTrack: Decodable, Equatable {
     }
 
     var appleMusicURL: URL? {
-        Catalog.verifiedOnDemandMatch(title: title, artist: artist)?.appleMusicURL
+        guard !isTalkSegment else { return nil }
+        return Catalog.verifiedOnDemandMatch(title: title, artist: artist)?.appleMusicURL
             ?? GTARadioMusicLinks.links[GTARadioMusicLinks.Key(title: title, artist: artist)]
     }
 
     var appleMusicSearchURL: URL? {
-        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        guard !isTalkSegment, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !artist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         var url = URLComponents()
         url.scheme = "https"
@@ -103,6 +118,8 @@ private enum GTARadioMusicLinks {
 struct GTARadioTrackList {
     let tracks: [GTARadioTrack]
 
+    init(partTracks: [GTARadioTrack]) { tracks = partTracks }
+
     init(url: URL) throws {
         tracks = try JSONDecoder().decode([GTARadioTrack].self, from: Data(contentsOf: url))
         guard let first = tracks.first, first.start >= 0,
@@ -113,7 +130,9 @@ struct GTARadioTrackList {
 
     func program(at time: TimeInterval) -> GTARadioTrack? {
         guard time.isFinite, time >= 0 else { return nil }
-        return tracks.last { Double($0.start) <= time }
+        guard let program = tracks.last(where: { Double($0.start) <= time }) else { return nil }
+        if let end = program.end, time >= Double(end) { return nil }
+        return program
     }
 
     func track(at time: TimeInterval) -> GTARadioTrack? {

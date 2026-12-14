@@ -1182,7 +1182,7 @@ private final class DialDelegate: NSObject, NSApplicationDelegate, NSWindowDeleg
     @objc private func showGettingStarted() {
         guard let dial, dial.gettingStartedStep == nil else { return }
         if gettingStartedWindow == nil {
-            let size = NSSize(width: 526, height: 520)
+            let size = NSSize(width: 526, height: 554)
             let tutorial = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                                     styleMask: [.titled, .closable],
                                     backing: .buffered, defer: false)

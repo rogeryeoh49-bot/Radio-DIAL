@@ -28,7 +28,7 @@ final class OnDemandPlayer: ObservableObject {
     var edgeStatus: OnDemandEdgeStatus { isBili ? bili.edgeStatus : youtube.edgeStatus }
     var isBuffering: Bool { isBili ? bili.edgeStatus == .buffering : youtube.isBuffering }
     func unavailable(_ station: GTARadioStation) -> Bool {
-        isBili && BilibiliPlaybackEngine.videos[station.id] == nil
+        isBili && BilibiliPlaybackEngine.source(station.id) == nil
     }
     func list(_ station: GTARadioStation) -> GTARadioTrackList? {
         isBili ? BilibiliPlaybackEngine.list(station.id)

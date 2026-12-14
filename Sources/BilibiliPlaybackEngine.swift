@@ -12,6 +12,7 @@ final class BilibiliPlaybackEngine: NSObject, ObservableObject, GTARadioPlayback
                                     WKScriptMessageHandler, WKNavigationDelegate {
     static let videos = ["flash-fm": "BV1vBCjzYEpu", "kaleidoscope-fm": "BV1MDyFz5EuG", "emotion-98-3": "BV1aTyizJEP5"]
     static func source(_ id: String) -> GTARadioSource? {
+        if videos[id] == nil { return BilibiliPartCatalog.bundled?.entries[id]?.source }
         guard let bv = videos[id], let url = URL(string: "https://www.bilibili.com/video/\(bv)/") else { return nil }
         return GTARadioSource(type: .bilibili, url: url, trackList: bv)
     }
@@ -21,7 +22,12 @@ final class BilibiliPlaybackEngine: NSObject, ObservableObject, GTARadioPlayback
             result[bv] = try? GTARadioTrackList(url: url)
         }
     }
-    static func list(_ id: String) -> GTARadioTrackList? { videos[id].flatMap { lists[$0] } }
+    static func list(_ id: String) -> GTARadioTrackList? {
+        if let bv = videos[id] { return lists[bv] }
+        return BilibiliPartCatalog.bundled?.entries[id]?.list
+    }
+
+    private var activePart: BilibiliPartCatalog.Entry?
 
     weak var manager: GTARadioPlaybackManager?
     private lazy var dataStore = WKWebsiteDataStore.nonPersistent()
@@ -73,18 +79,26 @@ final class BilibiliPlaybackEngine: NSObject, ObservableObject, GTARadioPlayback
 
     func start(_ source: GTARadioSource, at position: Double?, acquireAudioFocus: @MainActor () -> Void) async throws {
         let bv = source.url.lastPathComponent
-        guard let list = Self.lists[bv] else { throw Failure() }
-        let saved = recent[bv].flatMap { $0.1.duration(to: .now) < .seconds(240) ? $0.0 : nil }
-        if let data = AppData.data(forKey: "bilibiliProgress." + bv),
+        guard source.type == .bilibili, let key = source.trackList else { throw Failure() }
+        if bv == BilibiliPartCatalog.bvid {
+            guard let station, let entry = BilibiliPartCatalog.bundled?.entries[station.0],
+                  source.url == entry.source.url, key == entry.source.trackList else { throw Failure() }
+            activePart = entry
+        } else {
+            activePart = nil
+        }
+        guard let list = activePart?.list ?? Self.lists[bv] else { throw Failure() }
+        let saved = recent[key].flatMap { $0.1.duration(to: .now) < .seconds(240) ? $0.0 : nil }
+        if let data = AppData.data(forKey: "bilibiliProgress." + key),
            let value = try? JSONDecoder().decode(DailyProgress.self, from: data),
            Calendar.current.isDateInToday(value.day) { daily = value }
         let requested = useDailyStart ? (enableDailyProgress() ?? position)
             : (position ?? daily?.time ?? (daily == nil ? saved : nil))
         let start = requested ?? 0
         guard start.isFinite, start >= 0, start < Double(Int.max),
-              let url = URL(string: "https://player.bilibili.com/player.html?bvid=\(bv)&p=1&autoplay=1&muted=1")
+              let url = activePart?.playerURL ?? URL(string: "https://player.bilibili.com/player.html?bvid=\(bv)&p=1&autoplay=1&muted=1")
         else { throw Failure() }
-        videoID = bv
+        videoID = key
         tracks = list
         edgeStatus = .loading
         let config = WKWebViewConfiguration()
@@ -195,12 +209,21 @@ final class BilibiliPlaybackEngine: NSObject, ObservableObject, GTARadioPlayback
         if event == "error" || (event == "detached" && startup == nil) { fail(); return }
         guard let time = data["time"] as? Double, time.isFinite, time >= 0,
               let duration = data["duration"] as? Double, duration.isFinite, duration > 0 else {
+            if activePart != nil {
+                currentTrack = nil
+                timeline = nil
+                timelineChanged.send(())
+            }
             if event == "playing" { fail() }
             return
         }
         let paused = data["paused"] as? Bool == true
         timeline = .init(position: time, duration: duration)
-        let track = tracks?.track(at: time)
+        let validClock = activePart.map {
+            $0.accepts(player: web.url, duration: duration) && data["seeking"] as? Bool != true
+                && event != "emptied" && event != "detached"
+        } ?? true
+        let track = validClock ? tracks?.track(at: time) : nil
         if currentTrack != track { currentTrack = track }
         timelineChanged.send(())
         if startup != nil {
@@ -249,6 +272,7 @@ final class BilibiliPlaybackEngine: NSObject, ObservableObject, GTARadioPlayback
         miniPlayer?.dismiss()
         expanded = false
         station = nil
+        activePart = nil
         videoID = nil
         tracks = nil
         currentTrack = nil

@@ -131,6 +131,18 @@ struct OnDemandTheme: View {
                 .font(.custom("Punctum-Regular", size: 19))
                 .tracking(1.4)
             Spacer()
+            if player.isBili, let part = BilibiliPartCatalog.parts[station.id] {
+                let talk = part == 24 || part == 25
+                Text(InterfaceLanguage.isChinese
+                     ? (talk ? "仅谈话片段" : "仅音乐")
+                     : (talk ? "Talk segments only" : "Music only"))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(muted)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                Spacer()
+            }
             Button(action: returnToRadio) {
                 Label(uiText("Radio"), systemImage: "antenna.radiowaves.left.and.right")
                     .font(.system(size: 13, weight: .semibold))
@@ -256,7 +268,7 @@ struct OnDemandTheme: View {
         let track = key.track
         let title = key.isBili ? track.titleZH ?? track.title : track.title
         let credit = key.isBili ? track.artistZH ?? track.artist : track.artist
-        let artist = credit.components(separatedBy: " / ").first ?? credit
+        let artist = track.bilibiliPart == nil ? (credit.components(separatedBy: " / ").first ?? credit) : credit
         guard !track.title.isEmpty, !artist.isEmpty,
               let song = try? await Catalog.songMatch(title: title, artist: artist, bilibili: key.isBili),
               !Task.isCancelled else { return }
@@ -363,11 +375,13 @@ private struct OnDemandTimeline: View {
                         context.fill(Path(CGRect(x: x - 0.75, y: 0, width: 1.5, height: size.height)), with: .color(.white))
                     }
                 }
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .padding(12)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0)
                     .updating($dragging) { _, dragging, _ in dragging = true }
                     .onChanged {
-                        let target = seekPosition($0.location.x, width: geometry.size.width)
+                        let target = seekPosition($0.location.x - 12, width: geometry.size.width)
                         if let target, let track = player.tracks?.track(at: target),
                            track != player.tracks?.track(at: position) {
                             StationHaptics.selection(favorite: false)
@@ -375,13 +389,15 @@ private struct OnDemandTimeline: View {
                         preview = target
                     }
                     .onEnded {
-                        if let target = seekPosition($0.location.x, width: geometry.size.width) {
+                        if let target = seekPosition($0.location.x - 12, width: geometry.size.width) {
                             player.send(.seek, position: target)
                         }
                         preview = nil
                     })
+                .offset(x: -12, y: -12)
             }
             .frame(height: 20)
+            .zIndex(1)
             .accessibilityElement()
             .accessibilityLabel(uiText("Playback timeline"))
             .accessibilityValue(timeText(timeline == nil ? nil : position))
