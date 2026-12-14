@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Vice City FM YouTube player</title>
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preload" href="https://www.youtube.com/iframe_api" as="script">
+<style>
+html, body { width: 100%; height: 100%; margin: 0; background: #000; overflow: hidden; }
+iframe { display: block; width: 100%; height: 100%; border: 0; }
+#loading { position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff; font: 500 14px system-ui; pointer-events: none; }
+#loading[hidden] { display: none; }
+</style>
+</head>
+<body>
+<iframe id="youtube" title="Vice City FM YouTube video player"
+  allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<div id="loading" role="status">Loading</div>
+<script>
+const iframe = document.getElementById("youtube");
+const loading = document.getElementById("loading");
+let player;
+let ready = false;
+let nativeVisible = false;
+let intersection = 0;
+let didRequestPlayback = false;
+let wantsToPlay = !window.stationInitiallyPaused;
+let soundRequested = false;
+const resumePosition = Number.isFinite(window.stationResumePosition) ? window.stationResumePosition : undefined;
+let targetPosition;
+let didRetryResume = false;
+let firstPosition;
+let startupPosition;
+let seekDeadline;
+let pausedForVisibility = false;
+let phase = "waiting";
+let lastError = false;
+let soundEnabled = false;
+let lastReportedSecond;
+let transferDeadline = 0;
+let recoverTransfer = false;
+let hiddenSince;
+
+window.stationWillTransfer = () => {
+  transferDeadline = performance.now() + 900;
+  recoverTransfer = ready && player.getPlayerState() === YT.PlayerState.PLAYING;
+  send("transfer", { time: ready ? player.getCurrentTime() : 0 });
+};
+
+function send(event, fields = {}) {
+  window.webkit.messageHandlers.radioPlayer.postMessage({ event, ...fields });
+}
+
+function visible() {
+  return nativeVisible && document.visibilityState === "visible" && intersection > 0.5;
+}
+
+function updatePlayback() {
+  if (!ready || lastError) return;
+  const state = player.getPlayerState();
+  if (!visible()) {
+    hiddenSince ??= performance.now();
+    if (performance.now() >= transferDeadline &&
+        (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) && !pausedForVisibility) {
+      pausedForVisibility = wantsToPlay;
+      player.pauseVideo();
+    }
+    return;
+  }
+
+  if (soundRequested && !soundEnabled) {
+    soundEnabled = true;
+    player.unMute();
+  }
+  if (hiddenSince !== undefined && seekDeadline !== undefined) {
+    seekDeadline += performance.now() - hiddenSince;
+  }
+  if (state === YT.PlayerState.PAUSED && wantsToPlay &&
+      (pausedForVisibility || (recoverTransfer && performance.now() < transferDeadline))) {
+    pausedForVisibility = false;
+    recoverTransfer = false;
+    player.playVideo();
+  }
+  hiddenSince = undefined;
+  if (wantsToPlay && !didRequestPlayback && state === YT.PlayerState.CUED) {
+    didRequestPlayback = true;
+    player.mute();
+    player.playVideo();
+  }
+  if (phase === "playing" && (state === YT.PlayerState.PLAYING || state === YT.PlayerState.PAUSED)) {
+    const time = player.getCurrentTime();
+    const second = Math.floor(time);
+    if (Number.isFinite(time) && second !== lastReportedSecond) {
+      lastReportedSecond = second;
+      send("position", { time, duration: player.getDuration() });
+    }
+  }
+  if (!wantsToPlay || phase === "playing") return;
+  const time = player.getCurrentTime();
+  const duration = player.getDuration();
+  if (!Number.isFinite(time) || !Number.isFinite(duration) || duration <= 0) return;
+
+  if (phase === "waiting" && state === YT.PlayerState.PLAYING) {
+    if (firstPosition === undefined) {
+      firstPosition = time;
+      send("firstPlaying", { time });
+    }
+    // Let the playback clock advance before switching to an unbuffered position.
+    if (time - firstPosition < 0.5) return;
+    if (resumePosition === undefined && duration <= 10) {
+      finishStartup(time, duration);
+      return;
+    }
+    startupPosition = time;
+    targetPosition = resumePosition === undefined
+      ? 1 + Math.floor(Math.random() * (Math.floor(duration) - 8))
+      : Math.min(Math.max(resumePosition, 0), Math.max(duration - 1, 0));
+    phase = "seeking";
+    seekDeadline = performance.now() + 4500;
+    send(resumePosition === undefined ? "randomSeek" : "resumeSeek", { time: targetPosition });
+    player.seekTo(targetPosition, true);
+  } else if (phase === "seeking") {
+    const tolerance = resumePosition === undefined ? 5 : 2;
+    if (state === YT.PlayerState.PLAYING && Math.abs(time - targetPosition) < tolerance) {
+      finishStartup(time, duration);
+    } else if (performance.now() >= seekDeadline) {
+      if (resumePosition !== undefined) {
+        if (!didRetryResume) {
+          didRetryResume = true;
+          player.seekTo(targetPosition, true);
+        }
+        return;
+      }
+      phase = "recovering";
+      send("seekFallback", { time: startupPosition });
+      // Return once to the position that had already played on this same iframe.
+      player.seekTo(startupPosition, true);
+    }
+  } else if (phase === "recovering" && state === YT.PlayerState.PLAYING) {
+    finishStartup(time, duration);
+  }
+}
+
+function finishStartup(time, duration) {
+  phase = "playing";
+  seekDeadline = undefined;
+  send("started", { time, duration });
+}
+
+window.enableStationSound = () => {
+  soundRequested = true;
+  updatePlayback();
+};
+window.stationPlaybackCommand = (command, position) => {
+  if (command === "pause") {
+    wantsToPlay = false;
+    recoverTransfer = false;
+    pausedForVisibility = false;
+    transferDeadline = 0;
+    if (ready) player.pauseVideo();
+    return;
+  }
+  if (command === "play") {
+    wantsToPlay = true;
+    if (phase === "seeking") seekDeadline = performance.now() + 4500;
+    if (ready && visible()) {
+      if (!didRequestPlayback && phase !== "playing") player.mute();
+      didRequestPlayback = true;
+      player.playVideo();
+    }
+    return;
+  }
+  if (!ready || lastError || !visible() || phase !== "playing") return;
+  if (command === "seek" && Number.isFinite(position)) {
+    const duration = player.getDuration();
+    if (Number.isFinite(duration) && duration > 0) {
+      player.seekTo(Math.min(Math.max(position, 0), duration), true);
+    }
+  }
+};
+
+window.stationVisibilityChanged = value => {
+  nativeVisible = value;
+  updatePlayback();
+};
+
+new IntersectionObserver(([entry]) => {
+  intersection = entry.intersectionRatio;
+  updatePlayback();
+}, { threshold: [0, 0.5, 0.51, 1] }).observe(iframe);
+document.addEventListener("visibilitychange", updatePlayback);
+
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("youtube", {
+    events: {
+      onReady: () => {
+        ready = true;
+        loading.hidden = true;
+        send("ready");
+        updatePlayback();
+      },
+      onStateChange: ({ data }) => {
+        send("playerState", { state: data });
+        if (data === YT.PlayerState.PLAYING && !wantsToPlay) {
+          // Official player controls remain usable after startup.
+          if (!soundEnabled || !visible()) {
+            player.pauseVideo();
+            return;
+          }
+          wantsToPlay = true;
+        }
+        if (data === YT.PlayerState.ENDED && wantsToPlay && phase === "playing" && visible()) {
+          send("loop", { time: player.getCurrentTime() });
+          player.playVideo();
+        }
+        if (data === YT.PlayerState.PAUSED) {
+          const temporary = wantsToPlay && (pausedForVisibility || !visible() || performance.now() < transferDeadline);
+          if (!temporary && soundEnabled) wantsToPlay = false;
+          if (soundEnabled) send("paused", { time: player.getCurrentTime(), temporary });
+        }
+        if (data === YT.PlayerState.PLAYING && visible()) {
+          pausedForVisibility = false;
+          if (soundEnabled) send("resumed", { time: player.getCurrentTime() });
+        }
+        updatePlayback();
+      },
+      onAutoplayBlocked: () => send("autoplayBlocked"),
+      onError: ({ data }) => {
+        lastError = true;
+        loading.hidden = true;
+        send("error", { code: data });
+      }
+    }
+  });
+};
+
+const params = new URLSearchParams({ enablejsapi: "1", origin: new URL(document.baseURI).origin,
+  playsinline: "1", controls: "1" });
+iframe.src = "https://www.youtube.com/embed/" + window.stationVideoID + "?" + params;
+const script = document.createElement("script");
+script.src = "https://www.youtube.com/iframe_api";
+script.onerror = () => {
+  loading.hidden = true;
+  send("connectionError");
+};
+document.head.append(script);
+send("initialized");
+function pollPlayback() {
+  updatePlayback();
+  setTimeout(pollPlayback, phase === "seeking" ? 150 : 300);
+}
+setTimeout(pollPlayback, 300);
+</script>
+</body>
+</html>

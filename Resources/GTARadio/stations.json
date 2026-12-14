@@ -1,0 +1,304 @@
+[
+  {
+    "id": "afrobank-fm",
+    "name": "AfroBank FM",
+    "logoFilename": "afrobank-fm.webp",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=gYU6LoX2MAw",
+        "trackList": "afrobank-fm-tracks"
+      }
+    ]
+  },
+  {
+    "id": "back-country-radio",
+    "name": "Back Country Radio",
+    "logoFilename": "back-country-radio.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=Z_Kcq0-wmJ4",
+        "trackList": "back-country-radio-tracks"
+      }
+    ]
+  },
+  {
+    "id": "circoloco-records-radio",
+    "name": "CircoLoco Records Radio",
+    "logoFilename": "circoloco-records-radio.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=Kvarw9q9Zh4",
+        "trackList": "circoloco-records-radio-tracks"
+      }
+    ]
+  },
+  {
+    "id": "cocoteo-fm",
+    "name": "Cocoteo FM",
+    "logoFilename": "cocoteo-fm.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=qtrFpZpj13g",
+        "trackList": "cocoteo-fm-tracks"
+      }
+    ]
+  },
+  {
+    "id": "dirty-south-classics",
+    "name": "Dirty South Classics",
+    "logoFilename": "dirty-south-classics.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=ZSCLM_kGzkU",
+        "trackList": "dirty-south-classics-tracks"
+      }
+    ]
+  },
+  {
+    "id": "emotion-98-3",
+    "name": "Emotion 98.3",
+    "logoFilename": "emotion-98-3.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=Hr4UgN6UbSw",
+        "trackList": "emotion-98-3-tracks"
+      }
+    ]
+  },
+  {
+    "id": "flash-fm",
+    "name": "Flash FM",
+    "logoFilename": "flash-fm.webp",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=Y_ELedvsw7U",
+        "trackList": "flash-fm-tracks"
+      }
+    ]
+  },
+  {
+    "id": "gloriana-blues-radio",
+    "name": "Gloriana Blues Radio",
+    "logoFilename": "gloriana-blues-radio.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=-P5WQoSdhHg",
+        "trackList": "gloriana-blues-radio-tracks"
+      }
+    ]
+  },
+  {
+    "id": "honey-fm",
+    "name": "Honey FM",
+    "logoFilename": "honey-fm.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=W_e5eUNgIqE",
+        "trackList": "honey-fm-tracks"
+      }
+    ]
+  },
+  {
+    "id": "kaleidoscope-fm",
+    "name": "Kaleidoscope FM",
+    "logoFilename": "kaleidoscope-fm.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=vSgT06Fwrb4",
+        "trackList": "kaleidoscope-fm-tracks"
+      }
+    ]
+  },
+  {
+    "id": "la-ola",
+    "name": "La Ola",
+    "logoFilename": "la-ola.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=GqLYAUj9Gco",
+        "trackList": "la-ola-tracks"
+      }
+    ]
+  },
+  {
+    "id": "leonida-jazz-radio",
+    "name": "Leonida Jazz Radio",
+    "logoFilename": "leonida-jazz-radio.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=13V3vbCH4cw",
+        "trackList": "leonida-jazz-radio-tracks"
+      }
+    ]
+  },
+  {
+    "id": "radio-on-u",
+    "name": "Radio On-U",
+    "logoFilename": "radio-on-u.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=HCpVk2SHjTs",
+        "trackList": "radio-on-u-tracks"
+      }
+    ]
+  },
+  {
+    "id": "stockyard-fm",
+    "name": "Stockyard FM",
+    "logoFilename": "stockyard-fm.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=kyaZvQSUF4k",
+        "trackList": "stockyard-fm-tracks"
+      }
+    ]
+  },
+  {
+    "id": "symphony-fm",
+    "name": "Symphony FM",
+    "logoFilename": "symphony-fm.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=adG_RoLgOfo",
+        "trackList": "symphony-fm-tracks"
+      }
+    ]
+  },
+  {
+    "id": "the-chamber-106-6",
+    "name": "The Chamber 106.6",
+    "logoFilename": "the-chamber-106-6.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=fqMm_h9VKPc",
+        "trackList": "the-chamber-106-6-tracks"
+      }
+    ]
+  },
+  {
+    "id": "the-sniper-of-la-perle",
+    "name": "The Sniper of La Perle",
+    "logoFilename": "the-sniper-of-la-perle.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=zYTQuZuzSqY",
+        "trackList": "the-sniper-of-la-perle-tracks"
+      }
+    ]
+  },
+  {
+    "id": "the-vault-radio",
+    "name": "The Vault Radio",
+    "logoFilename": "the-vault-radio.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=GHQk-Ju5mME",
+        "trackList": "the-vault-radio-tracks"
+      }
+    ]
+  },
+  {
+    "id": "the-wipe",
+    "name": "The Wipe",
+    "logoFilename": "the-wipe.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=ur_PsGA1D4U",
+        "trackList": "the-wipe-tracks",
+        "requiresAgeVerification": true
+      }
+    ]
+  },
+  {
+    "id": "thrillbilly-mud-club-radio",
+    "name": "Thrillbilly Mud Club Radio",
+    "nameZH": "嗨土泥地俱乐部",
+    "logoFilename": "thrillbilly-mud-club-radio.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=3aHdUYVFH9g",
+        "trackList": "thrillbilly-mud-club-radio-tracks"
+      }
+    ]
+  },
+  {
+    "id": "v-rock",
+    "name": "V-Rock",
+    "logoFilename": "v-rock.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=-RwK09PE-lw",
+        "trackList": "v-rock-tracks"
+      }
+    ]
+  },
+  {
+    "id": "vcrr",
+    "name": "VCRR",
+    "logoFilename": "vcrr.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=LxdLqlBJIV0",
+        "trackList": "vcrr-tracks"
+      }
+    ]
+  },
+  {
+    "id": "vice-city-fm",
+    "name": "Vice City FM",
+    "logoFilename": "vice-city-fm.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=ZF_ae0Nyb5A",
+        "trackList": "vice-city-fm-tracks"
+      }
+    ]
+  },
+  {
+    "id": "wktt",
+    "name": "WKTT",
+    "logoFilename": "wktt.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=Yo0JCZsmN4E",
+        "trackList": "wktt-tracks"
+      }
+    ]
+  },
+  {
+    "id": "worldwide-fm",
+    "name": "WorldWide FM",
+    "logoFilename": "worldwide-fm.png",
+    "sources": [
+      {
+        "type": "youtube",
+        "url": "https://www.youtube.com/watch?v=5EEEOXYH4f4",
+        "trackList": "worldwide-fm-tracks"
+      }
+    ]
+  }
+]

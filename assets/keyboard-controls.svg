@@ -1,0 +1,267 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 735" width="1440" height="735" role="img" aria-labelledby="title desc">
+<title id="title">Radio DIAL keyboard gestures</title><desc id="desc">ANSI MacBook keyboard. Left ring finger moves between grave accent and Tab, middle rests on Q, index on W, thumb on left Option. Right hand uses the four arrow keys. Color-coded legend below: Option + Q opens VI Radio, grave and Tab browse stations, left and right browse stations, up and down switch categories in the new design. W cycles HUD pages.</desc>
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#343941"/><stop offset="1" stop-color="#242930"/></linearGradient>
+<linearGradient id="key" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#22262d"/><stop offset="1" stop-color="#171b21"/></linearGradient>
+<marker id="moveArrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5 0 7" fill="none" stroke="#92c7ff" stroke-width="1.2" stroke-linejoin="round"/></marker>
+</defs>
+<rect id="background" width="1440" height="735" fill="#000000"/>
+<text x="120" y="38" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="24" font-weight="700" fill="#f0f3f7" text-anchor="start" letter-spacing="2.2">KEYBOARD CONTROLS</text>
+<rect x="100" y="64" width="1240" height="434" rx="19" fill="#0d1016" stroke="#414752" stroke-width="1"/>
+<rect x="105" y="69" width="1230" height="424" rx="15" fill="url(#body)" stroke="#575e69" stroke-width="1"/>
+<rect x="136.0" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="135.0" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="219.57142857142856" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="218.57142857142856" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="303.1428571428571" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="302.1428571428571" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="386.7142857142857" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="385.7142857142857" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="470.2857142857143" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="469.2857142857143" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="553.8571428571429" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="552.8571428571429" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="637.4285714285714" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="636.4285714285714" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="721.0" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="720.0" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="804.5714285714286" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="803.5714285714286" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="888.1428571428571" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="887.1428571428571" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="971.7142857142857" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="970.7142857142857" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1055.2857142857142" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1054.2857142857142" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1138.857142857143" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1137.857142857143" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1222.4285714285713" y="90" width="75.57142857142857" height="42" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1221.4285714285713" y="87" width="77.57142857142857" height="42" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="136" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="135" y="137" width="72" height="60" rx="7" fill="#263c53" stroke="#92c7ff" stroke-width="1.7"/>
+<rect x="138" y="140" width="66" height="54" rx="5" fill="none" stroke="#92c7ff" stroke-width="0.55"/>
+<rect x="214" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="213" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="292" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="291" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="370" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="369" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="448" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="447" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="526" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="525" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="604" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="603" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="682" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="681" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="760" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="759" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="838" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="837" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="916" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="915" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="994" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="993" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1072" y="140" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1071" y="137" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1150" y="140" width="148" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1149" y="137" width="150" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="136" y="208" width="109.0" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="135" y="205" width="111.0" height="60" rx="7" fill="#263c53" stroke="#92c7ff" stroke-width="1.7"/>
+<rect x="138" y="208" width="105.0" height="54" rx="5" fill="none" stroke="#92c7ff" stroke-width="0.55"/>
+<rect x="253.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="252.0" y="205" width="72" height="60" rx="7" fill="#56143d" stroke="#ff42b8" stroke-width="1.7"/>
+<rect x="255.0" y="208" width="66" height="54" rx="5" fill="none" stroke="#ff42b8" stroke-width="0.55"/>
+<rect x="331.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="330.0" y="205" width="72" height="60" rx="7" fill="#504319" stroke="#ffe45c" stroke-width="1.7"/>
+<rect x="333.0" y="208" width="66" height="54" rx="5" fill="none" stroke="#ffe45c" stroke-width="0.55"/>
+<rect x="409.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="408.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="487.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="486.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="565.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="564.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="643.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="642.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="721.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="720.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="799.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="798.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="877.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="876.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="955.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="954.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1033.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1032.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1111.0" y="208" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1110.0" y="205" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1189.0" y="208" width="109.0" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1188.0" y="205" width="111.0" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="136" y="276" width="128.5" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="135" y="273" width="130.5" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="272.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="271.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="350.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="349.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="428.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="427.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="506.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="505.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="584.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="583.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="662.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="661.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="740.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="739.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="818.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="817.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="896.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="895.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="974.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="973.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1052.5" y="276" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1051.5" y="273" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1130.5" y="276" width="167.5" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1129.5" y="273" width="169.5" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="136" y="344" width="167.5" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="135" y="341" width="169.5" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="311.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="310.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="389.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="388.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="467.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="466.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="545.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="544.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="623.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="622.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="701.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="700.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="779.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="778.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="857.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="856.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="935.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="934.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1013.5" y="344" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1012.5" y="341" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1091.5" y="344" width="206.5" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1090.5" y="341" width="208.5" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="136" y="412" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="135" y="409" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="214" y="412" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="213" y="409" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="292" y="412" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="291" y="409" width="72" height="60" rx="7" fill="#56143d" stroke="#ff42b8" stroke-width="1.7"/>
+<rect x="294" y="412" width="66" height="54" rx="5" fill="none" stroke="#ff42b8" stroke-width="0.55"/>
+<rect x="370" y="412" width="89.5" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="369" y="409" width="91.5" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="467.5" y="412" width="421.0" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="466.5" y="409" width="423.0" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="896.5" y="412" width="89.5" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="895.5" y="409" width="91.5" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="994.0" y="412" width="70" height="60" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="993.0" y="409" width="72" height="60" rx="7" fill="url(#key)" stroke="#454b55" stroke-width="0.9"/>
+<rect x="1072.0" y="445" width="70" height="27" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1071.0" y="442" width="72" height="27" rx="7" fill="#263c53" stroke="#92c7ff" stroke-width="1.7"/>
+<rect x="1074.0" y="445" width="66" height="21" rx="5" fill="none" stroke="#92c7ff" stroke-width="0.55"/>
+<rect x="1150.0" y="412" width="70" height="27" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1149.0" y="409" width="72" height="27" rx="7" fill="#403154" stroke="#c6a1ff" stroke-width="1.7"/>
+<rect x="1152.0" y="412" width="66" height="21" rx="5" fill="none" stroke="#c6a1ff" stroke-width="0.55"/>
+<rect x="1150.0" y="445" width="70" height="27" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1149.0" y="442" width="72" height="27" rx="7" fill="#403154" stroke="#c6a1ff" stroke-width="1.7"/>
+<rect x="1152.0" y="445" width="66" height="21" rx="5" fill="none" stroke="#c6a1ff" stroke-width="0.55"/>
+<rect x="1228.0" y="445" width="70" height="27" rx="7" fill="#0b0e12" stroke="none" stroke-width="1"/>
+<rect x="1227.0" y="442" width="72" height="27" rx="7" fill="#263c53" stroke="#92c7ff" stroke-width="1.7"/>
+<rect x="1230.0" y="445" width="66" height="21" rx="5" fill="none" stroke="#92c7ff" stroke-width="0.55"/>
+<g id="left-hand" stroke-linecap="round" stroke-linejoin="round">
+<path d="M205 595 C207 566 196 536 182 510 C166 480 151 451 145 423 L129 370 C122 351 127 335 139 331 C151 327 160 338 166 353 L183 392 L169 253 C167 236 176 223 190 223 C204 223 212 235 214 251 L232 368 L267 243 C271 225 282 218 294 223 C308 227 312 240 307 257 L294 361 L346 247 C353 231 365 225 377 232 C389 239 390 253 383 268 L347 402 C342 420 336 432 331 441 C340 437 351 442 357 452 C364 466 355 481 343 499 L312 541 C299 559 295 579 296 595 Z" fill="#ffe45c" fill-opacity=".13" stroke="#fff0a3" stroke-opacity=".92" stroke-width="2.6"/>
+<path d="M183 392 C188 414 195 422 207 427 M232 368 C234 394 241 407 251 418 M294 361 C289 386 285 401 286 414 M331 441 C318 453 312 468 311 483 C309 503 295 511 283 512 M207 542 C227 527 258 524 277 536" stroke="#fff0a3" stroke-opacity=".43" stroke-width="1.7" fill="none"/>
+<path d="M169 253 C167 236 176 223 190 223 C204 223 212 235 214 251 L218 282" stroke="#92c7ff" stroke-width="3" fill="none"/>
+</g>
+<g id="right-hand" transform="translate(1101 174) scale(.97)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M62 234 C61 213 54 200 42 185 C29 170 18 154 11 138 L2 116 C-3 104 1 94 10 91 C19 88 27 95 33 105 L49 130 L44 52 C43 39 48 30 58 30 C68 30 73 39 74 51 L80 113 L78 21 C78 8 84 1 94 1 C104 1 110 9 110 21 L113 111 L119 35 C120 22 126 15 136 16 C146 17 150 25 149 37 L145 116 L154 68 C156 56 163 50 172 53 C181 56 185 65 182 77 L171 143 C168 164 159 181 148 195 C138 209 133 220 133 234 Z" fill="#92c7ff" fill-opacity=".15" stroke="#a9d2ff" stroke-opacity=".94" stroke-width="2.6"/>
+<path d="M49 130 C57 143 63 150 73 153 M80 113 C81 127 85 138 91 145 M113 111 C113 125 115 136 118 143 M145 116 C143 127 143 137 142 145 M72 192 C92 181 113 182 131 190" stroke="#a9d2ff" stroke-opacity=".43" stroke-width="1.6" fill="none"/>
+</g>
+<path d="M168 228 Q139 211 155 181" fill="none" stroke="#92c7ff" stroke-width="2.1" stroke-dasharray="4 4" marker-start="url(#moveArrow)" marker-end="url(#moveArrow)"/>
+<text x="173.78571428571428" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">esc</text>
+<text x="257.35714285714283" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F1</text>
+<text x="340.9285714285714" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F2</text>
+<text x="424.5" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F3</text>
+<text x="508.07142857142856" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F4</text>
+<text x="591.6428571428572" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F5</text>
+<text x="675.2142857142858" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F6</text>
+<text x="758.7857142857143" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F7</text>
+<text x="842.3571428571429" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F8</text>
+<text x="925.9285714285714" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F9</text>
+<text x="1009.5" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F10</text>
+<text x="1093.0714285714284" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F11</text>
+<text x="1176.642857142857" y="113" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">F12</text>
+<text x="171.0" y="156" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="500" fill="#92c7ff" text-anchor="middle">~</text>
+<text x="171.0" y="181" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#92c7ff" text-anchor="middle">`</text>
+<text x="249.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">1</text>
+<text x="327.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">2</text>
+<text x="405.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">3</text>
+<text x="483.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">4</text>
+<text x="561.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">5</text>
+<text x="639.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">6</text>
+<text x="717.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">7</text>
+<text x="795.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">8</text>
+<text x="873.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">9</text>
+<text x="951.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">0</text>
+<text x="1029.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">-</text>
+<text x="1107.0" y="174" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">=</text>
+<text x="1224.0" y="172" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">delete</text>
+<path d="M117 727H1159L925 961L1045 1081L1439 687V1071H1609V211H1439V597L1045 203L925 323L1159 557H117Z" fill="#92c7ff" transform="translate(183.797 228) scale(0.007812 -0.007812)"/>
+<text x="190.5" y="249" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#92c7ff" text-anchor="middle">tab</text>
+<text x="288.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#ff42b8" text-anchor="middle">Q</text>
+<text x="366.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#ffe45c" text-anchor="middle">W</text>
+<text x="444.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">E</text>
+<text x="522.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">R</text>
+<text x="600.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">T</text>
+<text x="678.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">Y</text>
+<text x="756.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">U</text>
+<text x="834.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">I</text>
+<text x="912.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">O</text>
+<text x="990.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">P</text>
+<text x="1068.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">[</text>
+<text x="1146.0" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">]</text>
+<text x="1243.5" y="242" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">\</text>
+<text x="200.25" y="308" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="11" font-weight="600" fill="#777e88" text-anchor="middle">caps lock</text>
+<text x="307.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">A</text>
+<text x="385.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">S</text>
+<text x="463.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">D</text>
+<text x="541.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">F</text>
+<text x="619.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">G</text>
+<text x="697.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">H</text>
+<text x="775.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">J</text>
+<text x="853.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">K</text>
+<text x="931.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">L</text>
+<text x="1009.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">;</text>
+<text x="1087.5" y="310" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">'</text>
+<text x="1214.25" y="308" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">return</text>
+<text x="219.75" y="376" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">shift</text>
+<text x="346.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">Z</text>
+<text x="424.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">X</text>
+<text x="502.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">C</text>
+<text x="580.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">V</text>
+<text x="658.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">B</text>
+<text x="736.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">N</text>
+<text x="814.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">M</text>
+<text x="892.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">,</text>
+<text x="970.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">.</text>
+<text x="1048.5" y="378" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="19" font-weight="600" fill="#777e88" text-anchor="middle">/</text>
+<text x="1194.75" y="376" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">shift</text>
+<text x="171.0" y="444" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">fn</text>
+<text x="249.0" y="444" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">control</text>
+<path d="M156 1178H854L1594 170H2204V0H1506L766 1008H156ZM1504 1178H2204V1008H1504Z" fill="#ff42b8" transform="translate(317.781 432) scale(0.007812 -0.007812)"/>
+<text x="327.0" y="453" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#ff42b8" text-anchor="middle">option</text>
+<text x="414.75" y="444" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">command</text>
+<text x="941.25" y="444" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">command</text>
+<text x="1029.0" y="444" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" font-size="13" font-weight="600" fill="#777e88" text-anchor="middle">option</text>
+<path d="M100 597V687L493 1080L613 960L380 727H1599V557H380L613 324L493 204Z" fill="#92c7ff" transform="translate(1098.621 461.5) scale(0.009766 -0.009766)"/>
+<path d="M813 1500H903L1295 1106L1175 986L943 1220V0H773V1220L539 986L419 1106Z" fill="#c6a1ff" transform="translate(1176.621 428.5) scale(0.009766 -0.009766)"/>
+<path d="M903 -7H813L419 387L539 507L773 273V1493H943V273L1175 507L1295 387Z" fill="#c6a1ff" transform="translate(1176.621 461.5) scale(0.009766 -0.009766)"/>
+<path d="M1616 687V597L1223 204L1103 324L1336 557H117V727H1336L1103 960L1223 1080Z" fill="#92c7ff" transform="translate(1254.621 461.5) scale(0.009766 -0.009766)"/>
+<g id="shortcut-legend"><line x1="100" y1="623" x2="1340" y2="623" stroke="#626b79" stroke-opacity=".36"/><rect x="100" y="641" width="78" height="29" rx="5" fill="#56143d" stroke="#ff42b8" stroke-width="1.25"/><text x="139.0" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#ff42b8" text-anchor="middle">Option</text><text x="192" y="661" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#ff42b8" text-anchor="middle">+</text><rect x="202" y="641" width="35" height="29" rx="5" fill="#56143d" stroke="#ff42b8" stroke-width="1.25"/><text x="219.5" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#ff42b8" text-anchor="middle">Q</text><text x="100" y="696" font-family="Arial, sans-serif" font-size="17" font-weight="600" fill="#e6e9ef" text-anchor="start">Open VI Radio</text><rect x="390" y="641" width="35" height="29" rx="5" fill="#263c53" stroke="#92c7ff" stroke-width="1.25"/><text x="407.5" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#92c7ff" text-anchor="middle">`</text><rect x="432" y="641" width="57" height="29" rx="5" fill="#263c53" stroke="#92c7ff" stroke-width="1.25"/><text x="460.5" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#92c7ff" text-anchor="middle">Tab</text><text x="505" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="600" fill="#92c7ff" text-anchor="middle">/</text><rect x="518" y="641" width="35" height="29" rx="5" fill="#263c53" stroke="#92c7ff" stroke-width="1.25"/><text x="535.5" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#92c7ff" text-anchor="middle">←</text><rect x="560" y="641" width="35" height="29" rx="5" fill="#263c53" stroke="#92c7ff" stroke-width="1.25"/><text x="577.5" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#92c7ff" text-anchor="middle">→</text><text x="390" y="696" font-family="Arial, sans-serif" font-size="17" font-weight="600" fill="#e6e9ef" text-anchor="start">Previous / next station</text><rect x="750" y="641" width="35" height="29" rx="5" fill="#504319" stroke="#ffe45c" stroke-width="1.25"/><text x="767.5" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#ffe45c" text-anchor="middle">W</text><text x="750" y="696" font-family="Arial, sans-serif" font-size="17" font-weight="600" fill="#e6e9ef" text-anchor="start">Cycle HUD pages</text><text x="750" y="714" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#a5abb5" text-anchor="start">Vehicle info / diagnostics</text><rect x="1060" y="641" width="35" height="29" rx="5" fill="#403154" stroke="#c6a1ff" stroke-width="1.25"/><text x="1077.5" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#c6a1ff" text-anchor="middle">↑</text><rect x="1102" y="641" width="35" height="29" rx="5" fill="#403154" stroke="#c6a1ff" stroke-width="1.25"/><text x="1119.5" y="661" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#c6a1ff" text-anchor="middle">↓</text><text x="1060" y="696" font-family="Arial, sans-serif" font-size="17" font-weight="600" fill="#e6e9ef" text-anchor="start">Switch category</text><text x="1060" y="714" font-family="Arial, sans-serif" font-size="12" font-weight="400" fill="#a5abb5" text-anchor="start">Vehicle / Radio / On Demand</text></g></svg>

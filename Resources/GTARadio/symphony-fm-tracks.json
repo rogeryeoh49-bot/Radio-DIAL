@@ -1,0 +1,82 @@
+[
+  {
+    "start": 0,
+    "title": "Symphony No. 7",
+    "artist": "Beethoven"
+  },
+  {
+    "start": 488,
+    "title": "Sinfonietta: Allegro",
+    "artist": "Janáček"
+  },
+  {
+    "start": 911,
+    "title": "La Valse",
+    "artist": "Ravel"
+  },
+  {
+    "start": 1623,
+    "title": "Symphony No. 5, 4th movement.",
+    "artist": "Dmitri Shostakovich"
+  },
+  {
+    "start": 2363,
+    "title": "Concerto: Intrada, Allegro",
+    "artist": "Lutosławski"
+  },
+  {
+    "start": 2702,
+    "title": "Nocturnes, L. 91: Fêtes",
+    "artist": "Debussy"
+  },
+  {
+    "start": 3111,
+    "title": "Symphony No. 5",
+    "artist": "Tchaikovsky"
+  },
+  {
+    "start": 3898,
+    "title": "Symphony No. 3: Poco allegretto",
+    "artist": "Brahms"
+  },
+  {
+    "start": 4252,
+    "title": "Symphony No. 6: Allegro energico",
+    "artist": "Mahler"
+  },
+  {
+    "start": 4680,
+    "title": "Erlkönig",
+    "artist": "Schubert"
+  },
+  {
+    "start": 4959,
+    "title": "Sinfonia Concertante",
+    "artist": "Mozart"
+  },
+  {
+    "start": 5659,
+    "title": "Messiah: I Know That My Redeemer",
+    "artist": "Handel"
+  },
+  {
+    "start": 6050,
+    "title": "Piano Concerto No. 2: Finale",
+    "artist": "Prokofiev"
+  },
+  {
+    "start": 6692,
+    "title": "Mass in B Minor: Sanctus",
+    "artist": "Bach"
+  },
+  {
+    "start": 7025,
+    "title": "Symphony No. 5 in E-flat Major: III. Allegro molto",
+    "artist": "Sibelius"
+  },
+  {
+    "start": 7566,
+    "title": "Les Préludes",
+    "artist": "Liszt"
+  }
+]

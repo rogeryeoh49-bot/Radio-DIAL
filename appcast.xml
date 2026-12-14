@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Radio Dial Updates</title>
+        <link>https://github.com/rogeryeoh49-bot/Radio-DIAL</link>
+        <description>Radio Dial releases</description>
+        <language>en</language>
+        <item>
+            <title>2.4.3</title>
+            <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.3</link>
+            <pubDate>Sun, 13 Dec 2026 11:25:58 +0800</pubDate>
+            <sparkle:version>35</sparkle:version>
+            <sparkle:shortVersionString>2.4.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h2>Radio Dial 2.4.3</h2>
+<ul>
+<li>Refined the three-page vehicle HUD and aligned Simplified Chinese typography with the English layout.</li>
+<li>Extended the main window background through the native title bar.</li>
+<li>Self Radio keeps the cover and track information visible while the next song loads. Confirmed pauses retain their original visual feedback.</li>
+<li>Cover Flow shows press feedback on its playback and browsing controls. The YouTube station timeline previews songs while scrubbing and gives trackpad feedback at track changes.</li>
+<li>For new users, one press of Option+Q opens VI Radio. Hold mode remains available in Settings.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.4.3/Radio-Dial-macOS.zip" length="38103829" type="application/octet-stream" sparkle:edSignature="b9DIFhXA2zeLN7E6gI8qXsyGbMrtIrD9oPOjwVGKcrJzKzLlBRbjAE7V5iVcr4vCpnMSo9EcBIgN54Q2VGoKDg=="/>
+        </item>
+        <item>
+            <title>2.4.2</title>
+            <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.2</link>
+            <pubDate>Sat, 12 Dec 2026 23:46:30 +0800</pubDate>
+            <sparkle:version>34</sparkle:version>
+            <sparkle:shortVersionString>2.4.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:criticalUpdate sparkle:version="34"/>
+            <description><![CDATA[<h2>Radio Dial 2.4.2</h2>
+<ul>
+<li>Self Radio takes priority at launch when it detects music already playing. VI Radio follows the active Self Radio station.</li>
+<li>Self Radio responds faster to play and pause and refreshes track details sooner.</li>
+<li>Self Radio keeps the current cover through a brief pause and resume and avoids labeling shared WebKit processes as the wrong app.</li>
+<li>Cover Flow has slightly larger covers in windowed mode, scales up on entry to full screen and scales down on exit. After five seconds of playback focus, the neighboring covers and backdrop darken further.</li>
+<li>Player settings place Radio and Podcasts above Appearance and update the VI Radio button in English and Simplified Chinese.</li>
+<li>Improved the dark On Demand Dock icon at small sizes.</li>
+</ul>]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.4.2/Radio-Dial-macOS.zip" length="37880125" type="application/octet-stream" sparkle:edSignature="0aopB26vz5yyRDulaYycFIAVzaeBcnlc7r0ZQEPeG3xAZGNEkQmw2h73B1XGxCI3RoMd3ViywUnZCMFkhivHCw=="/>
+        </item>
+        <item>
+            <title>2.4.0 — First Complete Release</title>
+            <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.0</link>
+            <sparkle:version>32</sparkle:version>
+            <sparkle:shortVersionString>2.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <sparkle:criticalUpdate sparkle:version="32"/>
+            <description><![CDATA[<p>Radio DIAL's first complete release brings together live radio, podcasts, On Demand, Self Radio, and VI Radio's vehicle controls and diagnostics HUD.</p><p><a href="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.0">Read the release notes or download manually</a>.</p>]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.4.0/Radio-Dial-macOS.zip" length="39113069" type="application/octet-stream" sparkle:edSignature="p8GcLqYkV/kGDGoGVxm8sBMufLkacHjjFxQFnNa88HuzDuNcOT1wTiee3uKh9cLx2s1M+hWAdeNdUVbiinIABQ=="/>
+        </item>
+        <item>
+            <title>2.3.9</title>
+            <pubDate>Tue, 08 Dec 2026 11:03:44 +0800</pubDate>
+            <sparkle:version>31</sparkle:version>
+            <sparkle:shortVersionString>2.3.9</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<ul>
+  <li>ON-AIR SCHEDULE can start an ON DEMAND station at the selected track, and now shows playback status beside the highlighted song.</li>
+  <li>The vehicle HUD adds trip time and caffeine status. Selecting AUDIO OUTPUT brings up the Sound System page.</li>
+  <li>Improves live station artwork matching, automatic song recognition timing, and VI RADIO tuning feedback.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.3.9/Radio-Dial-macOS.zip" length="34287265" type="application/octet-stream" sparkle:edSignature="d1TPRQAaz4j5xU/gj5qTc/zP1lLGptALaP0z+DRppz6TevvEl1V1fHfkp3FuOzNr8OCgXOOh4/jH1BG6JIEgBA=="/>
+        </item>
+        <item>
+            <title>2.3.7</title>
+            <pubDate>Mon, 07 Dec 2026 20:22:57 +0800</pubDate>
+            <sparkle:version>28</sparkle:version>
+            <sparkle:shortVersionString>2.3.7</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h2>Radio Dial 2.3.7</h2>
+<ul>
+  <li>Option+Q opens VI Radio at the station currently playing, including Self Radio and ON DEMAND.</li>
+  <li>The VEHICLE panel adds controls for display and keyboard brightness, Night Shift, idle sleep, screen lock, and audio output.</li>
+  <li>ON DEMAND shows album artwork in macOS Now Playing when a match is available, and uses the station logo otherwise.</li>
+  <li>Improved category switching and restored dimmed station artwork when ON DEMAND playback stops.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.3.7/Radio-Dial-macOS.zip" length="34181429" type="application/octet-stream" sparkle:edSignature="2mGhSUcbBHQ8OmacwZRiGn6I/3sCAqbE9tTMJX0mhDFiDTKsZMzwwTOTeYAoRIa/8B2KZFO0E710p+BbntJHDA=="/>
+        </item>
+        <item>
+            <title>2.3.6</title>
+            <pubDate>Fri, 04 Dec 2026 16:56:17 +0800</pubDate>
+            <sparkle:version>18</sparkle:version>
+            <sparkle:shortVersionString>2.3.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h2>Radio Dial 2.3.6</h2>
+<ul>
+  <li>Open the ON DEMAND program schedule from the left side of VI Radio with a click or a brief hover. The schedule stays open when you release the shortcut, and you can search by song or artist.</li>
+  <li>Fixed gaps in the station artwork row when switching quickly. Reopening VI Radio within 30 seconds keeps the last ON DEMAND selection when no station is playing.</li>
+  <li>Raised the VI Radio station selection sound and improved the docked mini player's playback icon and loading indicator.</li>
+  <li>The expanded mini player defaults to full opacity. The VI RADIO video and docked video use fixed opacity values.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.3.6/Radio-Dial-macOS.zip" length="38595276" type="application/octet-stream" sparkle:edSignature="4pz2v8pMU3yBeKUP7mGmWoWU3Fhg6TJhmd3PiRTV9k/5gAfDeciUztll8xNbD0N0e7emaZLWQ+dTPa+icRDhBg=="/>
+        </item>
+    </channel>
+</rss>

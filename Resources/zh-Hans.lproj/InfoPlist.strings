@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>自电台 可以继续或暂停 Music 和 Spotify 的播放，并读取当前歌曲与专辑封面。</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>自电台 在当前输出设备上检测其他应用的声音。音频样本在本机测量后立即丢弃，不会被录制或发送。此功能不使用麦克风。</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>点播侧边手柄使用 Radio Dial 的音频显示高低频变化。此功能不使用屏幕画面或麦克风。</string>
+</dict>
+</plist>
