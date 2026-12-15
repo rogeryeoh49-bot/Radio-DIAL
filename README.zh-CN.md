@@ -112,6 +112,8 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 
 ## 全球可用性
 
+直播电台的可用性取决于电台及网络环境。如果某个电台无法播放，可先尝试其他电台，判断问题是否仅出现在单个音源。
+
 VI Radio 的 ON DEMAND 目前使用 YouTube 音源，部分地区可能无法直接访问和播放。
 
 我正在与不同地区的内容创作者沟通，尝试接入更多音源，希望让世界各地的电台爱好者与 GTA 粉丝都能体验 Radio DIAL 的完整功能。
