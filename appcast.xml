@@ -6,6 +6,20 @@
         <description>Radio Dial releases</description>
         <language>en</language>
         <item>
+            <title>2.4.5</title>
+            <pubDate>Wed, 16 Dec 2026 22:00:12 +0800</pubDate>
+            <sparkle:version>37</sparkle:version>
+            <sparkle:shortVersionString>2.4.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>Radio Dial 2.4.5</h2>
+<ul>
+<li>2.4.4 错误挽救版：恢复 Self Radio 歌曲识别与封面更新，并修复 YouTube 和哔哩哔哩电台自动播放。</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/download/v2.4.5/Radio-Dial-macOS.zip" length="35609338" type="application/octet-stream" sparkle:edSignature="li+D1FLsubV3QC7XaL7VYA4Tc4qHBCLAsAg2Qb2FRfV9HlkBTcR1dRpKTESsng5SyGGumvFtCuwHWt0t5KDuBQ=="/>
+        </item>
+        <item>
             <title>2.4.4</title>
             <link>https://github.com/rogeryeoh49-bot/Radio-DIAL/releases/tag/v2.4.4</link>
             <pubDate>Mon, 14 Dec 2026 10:46:42 +0800</pubDate>
