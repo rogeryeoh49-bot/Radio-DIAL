@@ -22,7 +22,7 @@
 
 - **Live radio and podcasts** — Search and browse worldwide internet stations, save favorites, listen to podcasts, and record live streams on demand or on a schedule.
 - **VI Radio** — Open the full-screen tuner from any app. Switch between RADIO, ON DEMAND, and VEHICLE with the keyboard and get visual and audio feedback as you tune.
-- **On Demand** — Play YouTube-backed stations, search the program schedule, and keep playback going in a resizable mini player that docks at the screen edge.
+- **On Demand** — Play YouTube-backed stations and search the program schedule.
 - **Self Radio** — See audio activity from other apps, with artwork and track information from supported media players.
 - **Vehicle and diagnostics** — Adjust supported display and keyboard lighting, Night Shift, idle sleep, screen lock, and audio output. View your Mac model, power, processor load, memory, and radio status in the HUD.
 - **Personalization** — Choose a theme, browse Cover Flow or the FR-01 Receiver, and adjust blur, EQ, the sleep timer, and Resume Last Source.
