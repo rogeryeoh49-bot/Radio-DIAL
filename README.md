@@ -51,7 +51,7 @@ This removes the download quarantine flag from Radio DIAL only.
 2. Press **⌘,** to open Settings and choose your preferred radio theme. **Cover Flow** is recommended.
 3. Hold **⌥Q** to open VI Radio and browse stations without leaving your current app.
 
-## What’s new in v2.4.0
+## First complete release (v2.4.0)
 
 **First Complete Release.** v2.4.0 brings live radio, On Demand, Self Radio, and vehicle controls together in one release. Compatible older installations receive it as a critical Sparkle update.
 
