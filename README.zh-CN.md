@@ -60,7 +60,7 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 2. 按下 **⌘,** 打开设置，选择自己喜欢的电台主题，推荐体验 **Cover Flow**。
 3. 按住 **⌥Q** 打开 VI Radio，在当前应用中浏览电台。
 
-## v2.4.0 更新
+## 首个完整功能版本（v2.4.0）
 
 **首个完整功能版本。** 这一版把直播电台、On Demand、Self Radio 和车辆控制放进同一个播放器。兼容的旧版会通过 Sparkle 收到关键更新。
 
