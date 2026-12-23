@@ -72,7 +72,7 @@ See the [v2.4.0 release notes](https://github.com/rogeryeoh49-bot/Radio-DIAL/rel
 ### Make it yours
 
 <p align="center">
-  <a href="assets/screenshots/product/06-self-radio.webp"><img src="assets/screenshots/product/06-self-radio.webp" width="49%" alt="Self Radio and system audio settings" /></a>&thinsp;<a href="assets/screenshots/product/07-audio-and-mini-player.webp"><img src="assets/screenshots/product/07-audio-and-mini-player.webp" width="49%" alt="Equalizer presets and the mini player spectrum" /></a>
+  <a href="assets/screenshots/product/06-self-radio.webp"><img src="assets/screenshots/product/06-self-radio.webp" width="49%" alt="Self Radio and system audio settings" /></a>&thinsp;<a href="assets/screenshots/product/07-audio-and-mini-player.webp"><img src="assets/screenshots/product/07-audio-and-mini-player.webp" width="49%" alt="Equalizer presets and audio spectrum" /></a>
 </p>
 
 <p align="center">
