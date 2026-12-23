@@ -81,7 +81,7 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 ### 播放工具与个性化
 
 <p align="center">
-  <a href="assets/screenshots/product/06-self-radio.webp"><img src="assets/screenshots/product/06-self-radio.webp" width="49%" alt="Self Radio 和系统音频设置" /></a>&thinsp;<a href="assets/screenshots/product/07-audio-and-mini-player.webp"><img src="assets/screenshots/product/07-audio-and-mini-player.webp" width="49%" alt="均衡器预设和迷你播放器的音频频谱" /></a>
+  <a href="assets/screenshots/product/06-self-radio.webp"><img src="assets/screenshots/product/06-self-radio.webp" width="49%" alt="Self Radio 和系统音频设置" /></a>&thinsp;<a href="assets/screenshots/product/07-audio-and-mini-player.webp"><img src="assets/screenshots/product/07-audio-and-mini-player.webp" width="49%" alt="均衡器预设和音频频谱" /></a>
 </p>
 
 <p align="center">
