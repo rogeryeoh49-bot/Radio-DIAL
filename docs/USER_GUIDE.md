@@ -64,6 +64,8 @@ The interactive tour introduces station search, themes, Cover Flow and VI radio 
 
 原生快捷键无需辅助功能或输入监控权限，也可以从视图菜单或主题设置打开 VI radio。全屏与桌面空间支持取决于 macOS 系统限制。
 
+[更多 VI radio 导航及背景说明](VI_RADIO.md#中文)
+
 ### Self Radio
 
 在「设置 → Self Radio」开启后，即可跟随其他应用播放的音频。音乐和 Spotify 可提供曲目信息及封面。系统音频检测需要 macOS 14.2 或更新版本及系统音频录制权限，部分播放器也需要自动化权限。参见 [实现与限制](../SELF_RADIO.md)。
