@@ -8,7 +8,7 @@
 - Use the record button to choose a format and optional track-based splitting when metadata is available.
 - Open the top-right menu for the sleep timer, schedules, playlists and Settings.
 - In **Settings → Player**, preview themes and choose equalizer presets. Stream Monitor is under Network.
-- In **Settings → Shortcuts**, customize playback, recording, volume, mute and mini-player keys, or restore defaults.
+- In **Settings → Shortcuts**, customize playback, recording, volume and mute keys, or restore defaults.
 - Keep the app running and your Mac awake for scheduled actions. Radio DIAL does not wake a sleeping Mac.
 - Settings and downloaded podcasts are stored in `~/Library/Application Support/Radio Dial`; recordings default to `~/Music/Radio Dial`.
 
@@ -46,7 +46,7 @@ The interactive tour introduces station search, themes, Cover Flow and VI radio 
 - 录音按钮支持选择格式，并在有曲目信息时按曲目分段。
 - 右上角菜单提供睡眠定时器、定时任务、播放列表和设置。
 - 在「设置 → 播放器」预览主题与均衡器预设；音频流监视器位于「网络」。
-- 在「设置 → 快捷键」修改播放、录音、音量、静音和迷你播放器按键，也可恢复默认设置。
+- 在「设置 → 快捷键」修改播放、录音、音量和静音按键，也可恢复默认设置。
 - 定时任务需保持应用运行及 Mac 唤醒，应用无法唤醒睡眠中的 Mac。
 - 设置和已下载的播客保存在 `~/Library/Application Support/Radio Dial`，默认录音目录为 `~/Music/Radio Dial`。
 
@@ -63,8 +63,6 @@ The interactive tour introduces station search, themes, Cover Flow and VI radio 
 在「设置 → VI radio」中可以自定义全局快捷键和导航键，选择按键切换模式，或使用空格、回车及点击标志确认播放。Shift + Tab 也可向后浏览。确认模式下，未确认便关闭界面会保留原播放状态。Turn Off 会暂停播放并关闭选择器。
 
 原生快捷键无需辅助功能或输入监控权限，也可以从视图菜单或主题设置打开 VI radio。全屏与桌面空间支持取决于 macOS 系统限制。
-
-[更多 VI radio 导航及背景说明](VI_RADIO.md#中文)
 
 ### Self Radio
 
