@@ -16,7 +16,7 @@
 
 A GTA-inspired way to browse radio without leaving your current app.
 
-![VI radio keyboard controls: Option + Q opens the selector; grave, Tab and left/right arrows browse stations; W cycles HUD pages; up/down arrows switch categories.](../assets/keyboard-controls.svg)
+![Diagram of planned VI radio keyboard controls; see the note below for the controls in the current release.](../assets/keyboard-controls.svg)
 
 > The diagram previews the upcoming HUD controls. In the current release, W is not assigned to HUD navigation and the up/down arrows also browse stations.
 
@@ -54,7 +54,7 @@ The interactive tour introduces station search, themes, Cover Flow and VI radio 
 
 在不离开当前应用的情况下，体验 GTA 风格的电台切换。
 
-![VI radio 键盘操作：Option + Q 打开选择器，反引号、Tab 和左右方向键切换电台，W 循环切换 HUD 页面，上下方向键切换类别。](../assets/keyboard-controls.svg)
+![VI radio 计划中的键盘操作示意图；当前版本的实际操作方式请见下方说明。](../assets/keyboard-controls.svg)
 
 > 图中展示了即将推出的 HUD 操作方式。目前发布的版本中，W 尚未用于 HUD 页面切换，上下方向键仍用于切换电台。
 
