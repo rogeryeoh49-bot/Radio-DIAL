@@ -95,7 +95,7 @@ See the [v2.4.0 release notes](https://github.com/rogeryeoh49-bot/Radio-DIAL/rel
 
 ## VI Radio
 
-Hold **⌥Q** to open. Use **← / →** for stations, **↑ / ↓** for categories, and **W** for HUD pages. [VI Radio guide](docs/VI_RADIO.md)
+Hold **⌥Q** to open. The keyboard diagram previews planned controls; **W** is not assigned to HUD navigation in the current release. See the [VI Radio guide](docs/VI_RADIO.md) for current behavior.
 
 <p align="center"><a href="assets/screenshots/vi-radio-hud.webp"><img src="assets/screenshots/vi-radio-hud.webp" width="100%" alt="VI radio full-screen selector with HUD"></a></p>
 
