@@ -104,7 +104,7 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 
 ## VI Radio
 
-按住 **⌥Q** 打开，左右键切台，上下键切换类别，**W** 切换 HUD 页面。[VI Radio 指南](docs/VI_RADIO.md#中文)
+按住 **⌥Q** 打开。下方键盘示意图展示的是计划中的操作方式；当前版本尚未将 **W** 用于 HUD 页面导航。当前操作方式请参阅 [VI Radio 指南](docs/VI_RADIO.md#中文)。
 
 <p align="center"><a href="assets/screenshots/vi-radio-hud.webp"><img src="assets/screenshots/vi-radio-hud.webp" width="100%" alt="VI radio 全屏电台选择器与 HUD"></a></p>
 
