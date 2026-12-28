@@ -108,7 +108,7 @@ xattr -dr com.apple.quarantine "/Applications/Radio Dial.app"
 
 <p align="center"><a href="assets/screenshots/vi-radio-hud.webp"><img src="assets/screenshots/vi-radio-hud.webp" width="100%" alt="VI radio 全屏电台选择器与 HUD"></a></p>
 
-![VI radio 键盘操作：Option + Q 打开选择器，反引号、Tab 和左右方向键切换电台，W 循环切换 HUD 页面，上下方向键切换类别。](assets/keyboard-controls.svg)
+![VI radio 计划中的键盘操作示意图：Option + Q 打开选择器；图中展示的 W 和方向键 HUD 操作尚未在当前版本实现。](assets/keyboard-controls.svg)
 
 ## 全球可用性
 
