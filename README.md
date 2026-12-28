@@ -99,7 +99,7 @@ Hold **⌥Q** to open. The keyboard diagram previews planned controls; **W** is 
 
 <p align="center"><a href="assets/screenshots/vi-radio-hud.webp"><img src="assets/screenshots/vi-radio-hud.webp" width="100%" alt="VI radio full-screen selector with HUD"></a></p>
 
-![VI radio keyboard controls: Option + Q opens the selector; grave, Tab and left/right arrows browse stations; W cycles HUD pages; up/down arrows switch categories.](assets/keyboard-controls.svg)
+![Planned VI radio keyboard controls: Option + Q opens the selector; the W and arrow-key HUD actions shown are not available in the current release.](assets/keyboard-controls.svg)
 
 ## Global availability
 
